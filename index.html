@@ -82,14 +82,16 @@ header p{margin:2px 0 0;color:var(--muted);font-size:.86rem}
 
 <div class="wrap">
   <header><svg viewBox="0 0 200 200" aria-hidden="true"><defs><linearGradient id="eaG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F6E3AE"/><stop offset=".45" stop-color="#D4AE68"/><stop offset="1" stop-color="#8E6A2E"/></linearGradient><radialGradient id="eaI" cx=".5" cy=".45" r=".7"><stop offset="0" stop-color="#FFF8E6"/><stop offset=".7" stop-color="#F0DDAF"/><stop offset="1" stop-color="#C9A25E"/></radialGradient></defs><g transform="translate(100 100)"><circle r="97" fill="#0B0A08"/><circle r="92" fill="none" stroke="url(#eaG)" stroke-width="3.2"/><g transform="rotate(0)"><path d="M0,-87 C9,-78 19,-67 19,-58 C19,-48 9,-40 0,-33 C-9,-40 -19,-48 -19,-58 C-19,-67 -9,-78 0,-87 Z" fill="url(#eaG)"/><path d="M-14,-53 C-13,-65 -7,-75 -1,-81 C-4,-71 -6,-61 -4,-43 C-9,-45 -13,-49 -14,-53 Z" fill="#0B0A08"/></g><g transform="rotate(45)"><path d="M0,-87 C9,-78 19,-67 19,-58 C19,-48 9,-40 0,-33 C-9,-40 -19,-48 -19,-58 C-19,-67 -9,-78 0,-87 Z" fill="url(#eaG)"/><path d="M-14,-53 C-13,-65 -7,-75 -1,-81 C-4,-71 -6,-61 -4,-43 C-9,-45 -13,-49 -14,-53 Z" fill="#0B0A08"/></g><g transform="rotate(90)"><path d="M0,-87 C9,-78 19,-67 19,-58 C19,-48 9,-40 0,-33 C-9,-40 -19,-48 -19,-58 C-19,-67 -9,-78 0,-87 Z" fill="url(#eaG)"/><path d="M-14,-53 C-13,-65 -7,-75 -1,-81 C-4,-71 -6,-61 -4,-43 C-9,-45 -13,-49 -14,-53 Z" fill="#0B0A08"/></g><g transform="rotate(135)"><path d="M0,-87 C9,-78 19,-67 19,-58 C19,-48 9,-40 0,-33 C-9,-40 -19,-48 -19,-58 C-19,-67 -9,-78 0,-87 Z" fill="url(#eaG)"/><path d="M-14,-53 C-13,-65 -7,-75 -1,-81 C-4,-71 -6,-61 -4,-43 C-9,-45 -13,-49 -14,-53 Z" fill="#0B0A08"/></g><g transform="rotate(180)"><path d="M0,-87 C9,-78 19,-67 19,-58 C19,-48 9,-40 0,-33 C-9,-40 -19,-48 -19,-58 C-19,-67 -9,-78 0,-87 Z" fill="url(#eaG)"/><path d="M-14,-53 C-13,-65 -7,-75 -1,-81 C-4,-71 -6,-61 -4,-43 C-9,-45 -13,-49 -14,-53 Z" fill="#0B0A08"/></g><g transform="rotate(225)"><path d="M0,-87 C9,-78 19,-67 19,-58 C19,-48 9,-40 0,-33 C-9,-40 -19,-48 -19,-58 C-19,-67 -9,-78 0,-87 Z" fill="url(#eaG)"/><path d="M-14,-53 C-13,-65 -7,-75 -1,-81 C-4,-71 -6,-61 -4,-43 C-9,-45 -13,-49 -14,-53 Z" fill="#0B0A08"/></g><g transform="rotate(270)"><path d="M0,-87 C9,-78 19,-67 19,-58 C19,-48 9,-40 0,-33 C-9,-40 -19,-48 -19,-58 C-19,-67 -9,-78 0,-87 Z" fill="url(#eaG)"/><path d="M-14,-53 C-13,-65 -7,-75 -1,-81 C-4,-71 -6,-61 -4,-43 C-9,-45 -13,-49 -14,-53 Z" fill="#0B0A08"/></g><g transform="rotate(315)"><path d="M0,-87 C9,-78 19,-67 19,-58 C19,-48 9,-40 0,-33 C-9,-40 -19,-48 -19,-58 C-19,-67 -9,-78 0,-87 Z" fill="url(#eaG)"/><path d="M-14,-53 C-13,-65 -7,-75 -1,-81 C-4,-71 -6,-61 -4,-43 C-9,-45 -13,-49 -14,-53 Z" fill="#0B0A08"/></g><rect x="-5.5" y="-29" width="11" height="6" rx="1.2" fill="url(#eaG)"/><rect x="-8.5" y="-24" width="17" height="7" rx="1.6" fill="none" stroke="url(#eaG)" stroke-width="2.4"/><rect x="-18" y="-16" width="36" height="34" rx="6.5" fill="none" stroke="url(#eaG)" stroke-width="3.2"/><rect x="-12.5" y="-10.5" width="25" height="23" rx="3.5" fill="url(#eaI)"/></g></svg>
-    <div><h1>Tarjetas para Clientes</h1><p>Escribe el número de pedido: los datos se toman de tu hoja y la tarjeta se arma sola.</p></div></header>
+    <div><h1>Tarjetas para Clientes</h1><p>Elige el pedido de la lista: los datos se toman de tu hoja y la tarjeta se arma sola.</p></div></header>
 
   <form class="form" id="f" autocomplete="off">
     <div class="field" id="claveBox" hidden><label class="lbl" for="clave">Clave de tu hoja</label>
       <div class="row2"><input id="clave" placeholder="La ves en Perfumes → Ver clave del generador" autocomplete="off"><button type="button" class="btn" id="guardaClave">Guardar</button></div></div>
-    <div class="field"><label class="lbl" for="pedido">Número de pedido</label>
-      <div class="row2"><input id="pedido" placeholder="Ej. EA-7K2M" autocapitalize="characters" maxlength="20"><button type="submit" class="btn" id="buscar">Buscar</button></div></div>
-    <div class="estado" id="estado">Escribe el número de pedido para traer sus datos. Mientras, ves una tarjeta de ejemplo.</div>
+    <div class="field"><label class="lbl" for="pedidoSel">Pedido</label>
+      <div class="row2"><select id="pedidoSel" aria-label="Elige un pedido de tu hoja" style="width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:11px 12px;color:var(--ink)"><option value="">Cargando pedidos de tu hoja…</option></select><button type="button" class="btn ghost" id="recargar" aria-label="Actualizar lista de pedidos" title="Actualizar lista" style="padding:11px 16px">↻</button></div>
+      <div class="row2" id="manual" hidden><input id="pedido" placeholder="Ej. EA-7K2M" autocapitalize="characters" maxlength="20"><button type="submit" class="btn" id="buscar">Buscar</button></div>
+      <button type="button" id="verManual" style="justify-self:start;background:none;border:0;padding:0;color:var(--muted);font-size:.8rem;text-decoration:underline;cursor:pointer">Escribir el número a mano</button></div>
+    <div class="estado" id="estado">Elige un pedido de la lista para traer sus datos. Mientras, ves una tarjeta de ejemplo.</div>
     <div class="sep"></div>
     <div class="field"><span class="lbl">Momento</span>
       <div class="seg" role="group" aria-label="Tipo de tarjeta">
@@ -368,7 +370,29 @@ function listaPerfumes(items){
   return `tus ${items.reduce((a,i)=>a+i.cantidad,0)} perfumes`;
 }
 function pintaClave(mostrar){ $("#claveBox").hidden=!mostrar; if(mostrar) $("#clave").focus() }
-$("#guardaClave").onclick=()=>{ const k=$("#clave").value.trim(); if(!k) return; lsSet("ea_clave_tarjetas",k); pintaClave(false); if($("#pedido").value.trim()) buscar(); else $("#pedido").focus() };
+$("#guardaClave").onclick=()=>{ const k=$("#clave").value.trim(); if(!k) return; lsSet("ea_clave_tarjetas",k); pintaClave(false); cargarPedidos(); if($("#pedido").value.trim()) buscar(); };
+/* Lista desplegable con los pedidos de tu hoja (los más recientes primero) */
+const MES3=["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
+async function cargarPedidos(){
+  const sel=$("#pedidoSel"), clave=lsGet("ea_clave_tarjetas");
+  if(!clave){ sel.innerHTML=`<option value="">Primero escribe la clave de tu hoja</option>`; pintaClave(true); return }
+  sel.innerHTML=`<option value="">Cargando pedidos de tu hoja…</option>`; $("#recargar").disabled=true;
+  try{
+    const r=await fetch(`${CATALOG_URL}?pedidos=1&clave=${encodeURIComponent(clave)}&t=${Date.now()}`); const d=await r.json();
+    if(!d.ok){ if(d.error==="clave"){ lsSet("ea_clave_tarjetas",""); pintaClave(true); sel.innerHTML=`<option value="">La clave no coincide</option>`; } else sel.innerHTML=`<option value="">No se pudo leer la lista</option>`; return }
+    if(!d.pedidos.length){ sel.innerHTML=`<option value="">Aún no hay pedidos en tu hoja</option>`; return }
+    const grupo=e=>/entregado/i.test(e)?"Entregados":/cancelado/i.test(e)?"Cancelados":"Por atender";
+    const etiqueta=p=>{ const [y,m,dd]=(p.fecha||"").split("-").map(Number); return `${p.id} · ${p.cliente||"Sin nombre"} · ${p.estatus||"Sin estatus"}${y?` · ${dd} ${MES3[m-1]}`:""}${p.total?` · $${Math.round(p.total).toLocaleString("es-MX")}`:""}`; };
+    const orden=["Por atender","Entregados","Cancelados"];
+    sel.innerHTML=`<option value="">Elige un pedido (${d.pedidos.length})</option>`+orden.map(g=>{ const xs=d.pedidos.filter(p=>grupo(p.estatus)===g); return xs.length?`<optgroup label="${g}">${xs.map(p=>`<option value="${esc(p.id)}">${esc(etiqueta(p))}</option>`).join("")}</optgroup>`:""; }).join("");
+    if(PED&&PED.id) sel.value=PED.id;
+  }catch(e){ sel.innerHTML=`<option value="">Sin conexión con tu hoja: escribe el número a mano</option>`; $("#manual").hidden=false; }
+  finally{ $("#recargar").disabled=false }
+}
+$("#pedidoSel").addEventListener("change",e=>{ if(!e.target.value) return; $("#pedido").value=e.target.value; buscar(); });
+$("#recargar").onclick=cargarPedidos;
+$("#verManual").onclick=()=>{ $("#manual").hidden=false; $("#verManual").hidden=true; $("#pedido").focus(); };
+cargarPedidos();
 async function buscar(){
   const id=$("#pedido").value.trim().toUpperCase(); if(!id) return;
   const clave=lsGet("ea_clave_tarjetas"); if(!clave){ pintaClave(true); $("#estado").className="estado err"; $("#estado").textContent="La primera vez necesitas la clave de tu hoja (menú Perfumes → Ver clave del generador de tarjetas)."; return }
