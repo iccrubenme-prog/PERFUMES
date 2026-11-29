@@ -101,6 +101,8 @@ header p{margin:2px 0 0;color:var(--muted);font-size:.86rem}
     <div class="field"><label class="lbl" for="nombre">Nombre del cliente</label><input id="nombre" maxlength="40" value="Ana Lucía" placeholder="Se llena con el pedido"></div>
     <div class="field"><label class="lbl" for="perfume">Perfume</label><input id="perfume" list="perfumes" maxlength="90" value="CH Good Girl EDP 80 ml" placeholder="Se llena con el pedido"><datalist id="perfumes"></datalist></div>
     <div class="field"><label class="lbl" for="fecha" id="fechaLbl">Fecha</label><input id="fecha" type="date"></div>
+    <div class="field" id="estimadaBox" hidden><label class="lbl" for="estimada">Entrega estimada</label><input id="estimada" type="date">
+      <p class="hint" style="margin:0">Se calcula sola: 10 días hábiles después del pago. Puedes cambiarla.</p></div>
     <div class="field" id="pagoBox" hidden><span class="lbl">Total y concepto</span>
       <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px"><input id="monto" type="number" min="0" step="1" placeholder="Total (ej. 1990)" aria-label="Total a pagar"><input id="concepto" maxlength="20" placeholder="Pedido (ej. EA-7K2M)" aria-label="Concepto o número de pedido"></div>
       <p class="hint">Opcional: si los dejas vacíos, la tarjeta solo muestra los datos de la cuenta.</p></div>
@@ -165,8 +167,10 @@ function datos(){
   const fecha=y?`${d} ${MESES[m-1]} ${y}`:"";
   const DIAS=["domingo","lunes","martes","miércoles","jueves","viernes","sábado"];
   const dia=y?`${DIAS[new Date(y,m-1,d).getDay()]} ${d} de ${["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"][m-1]}`:"";
+  const [ey,em,ed]=($("#estimada").value||"").split("-").map(Number);
+  const estimada=ey?`${DIAS[new Date(ey,em-1,ed).getDay()]} ${ed} de ${["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"][em-1]}`:"";
   const monto=Math.round(+$("#monto").value||0), concepto=$("#concepto").value.trim().toUpperCase();
-  return {nombre,primero,monto,concepto,perfume:$("#perfume").value.trim(),fecha,dia,horario:$("#horario").value.trim(),mesAnio:y?`${MESES[m-1]} ${y}`:""};
+  return {nombre,primero,monto,concepto,estimada,perfume:$("#perfume").value.trim(),fecha,dia,horario:$("#horario").value.trim(),mesAnio:y?`${MESES[m-1]} ${y}`:""};
 }
 const glowPago="background:radial-gradient(640px 560px at 50% 30%,rgba(201,169,110,.20),transparent 70%),radial-gradient(500px 400px at 100% 100%,rgba(201,169,110,.08),transparent 70%)";
 const glowEnt="background:radial-gradient(760px 520px at 50% 62%,rgba(201,169,110,.18),transparent 70%),radial-gradient(500px 380px at 0% 0%,rgba(201,169,110,.08),transparent 70%)";
@@ -175,14 +179,18 @@ function tarjetaPago(x){
   return `<div class="card" id="card"><div class="glow" style="${glowPago}"></div>
   <div class="in" style="padding:62px 84px 56px;align-items:center;text-align:center">
     <div class="c-k" style="color:#A8A093;font-weight:400;letter-spacing:.34em;font-size:19px">Esencia Angelopolitana · Puebla</div>
-    <div style="margin-top:64px;width:262px;height:262px;border-radius:50%;border:1px solid rgba(201,169,110,.45);display:flex;align-items:center;justify-content:center">
-      <span style="width:236px;height:236px;display:block">${LOGO.replace('<svg ','<svg width="236" height="236" ')}</span></div>
+    <div style="margin-top:${x.estimada?40:64}px;width:${x.estimada?226:262}px;height:${x.estimada?226:262}px;border-radius:50%;border:1px solid rgba(201,169,110,.45);display:flex;align-items:center;justify-content:center">
+      <span style="width:${x.estimada?202:236}px;height:${x.estimada?202:236}px;display:block">${LOGO.replace('<svg ','<svg width="100%" height="100%" ')}</span></div>
     <div class="c-k" style="margin-top:34px">Pago recibido${x.fecha?" · "+esc(x.fecha):""}</div>
     <h1 class="c-h fit" data-max="912" style="font-size:96px;margin-top:22px">Gracias, <i>${esc(x.primero||"cliente")}</i></h1>
     <h2 class="c-h" style="font-style:italic;font-weight:500;font-size:52px;color:#E9DFC9;margin-top:16px">por tu compra y tu confianza</h2>
-    <p class="c-msg" style="margin-top:30px;max-width:860px">Recibimos tu pago${x.perfume?` de <b>${esc(x.perfume)}</b>`:""}. Ya ${plural(x.perfume)?"los":"lo"} estamos preparando para <b>entregárte${plural(x.perfume)?"los":"lo"} en tu domicilio</b>, y te confirmaremos por WhatsApp el día y horario de entrega.</p>
-    <div class="c-badges" style="margin-top:34px"><span><b>✓</b>Original y sellado</span><span><b>✓</b>Con número de lote</span><span><b>✓</b>Entrega en Puebla</span></div>
-    <p style="font-family:'PlayfairEA',serif;font-style:italic;font-size:34px;color:#E9DFC9;margin-top:36px">Que lo disfrutes mucho.<small style="display:block;font-family:'FigtreeEA',sans-serif;font-style:normal;font-size:19px;letter-spacing:.24em;text-transform:uppercase;color:#A8A093;margin-top:8px">Rubén · Esencia Angelopolitana</small></p>
+    <p class="c-msg" style="margin-top:26px;max-width:860px">Recibimos tu pago${x.perfume?` de <b>${esc(x.perfume)}</b>`:""}. Ya ${plural(x.perfume)?"los":"lo"} estamos preparando para <b>entregárte${plural(x.perfume)?"los":"lo"} en tu domicilio</b>.</p>
+    ${x.estimada?`<div style="margin-top:30px;width:100%;border:2px solid #C9A96E;border-radius:28px;padding:24px 36px;background:rgba(201,169,110,.09);display:flex;align-items:center;justify-content:space-between;gap:24px;text-align:left">
+      <div><div class="c-k" style="font-size:17px">Entrega estimada</div>
+        <div class="fit" data-max="560" style="font-family:'PlayfairEA',serif;font-weight:600;font-size:52px;line-height:1.05;margin-top:8px;white-space:nowrap;color:#F4EFE6">${esc(cap(x.estimada))}</div></div>
+      <div style="font-size:20px;line-height:1.4;color:#A8A093;text-align:right;max-width:280px">Te confirmamos el día y el horario por WhatsApp</div></div>`:""}
+    <div class="c-badges" style="margin-top:${x.estimada?26:34}px"><span><b>✓</b>Original y sellado</span><span><b>✓</b>Con número de lote</span><span><b>✓</b>Entrega en Puebla</span></div>
+    <p style="font-family:'PlayfairEA',serif;font-style:italic;font-size:34px;color:#E9DFC9;margin-top:${x.estimada?28:36}px">Que lo disfrutes mucho.<small style="display:block;font-family:'FigtreeEA',sans-serif;font-style:normal;font-size:19px;letter-spacing:.24em;text-transform:uppercase;color:#A8A093;margin-top:8px">Rubén · Esencia Angelopolitana</small></p>
     ${pieSimple("Dudas o pedidos","Te avisamos en cuanto tu perfume esté listo para entregártelo.")}
   </div></div>`;
 }
@@ -298,20 +306,27 @@ function mensaje(x){
   if(tipo==="datos") return `${x.primero?"¡Hola, "+x.primero+"!":"¡Hola!"} 🖤 Estos son los datos para tu pago por transferencia:\n\nBanamex · Rubén Muñoz Encinas\nTarjeta de débito: 5256782484569895\nCLABE: 002650903735412214${x.monto?"\n\nTotal: $"+x.monto.toLocaleString("es-MX"):""}${x.concepto?"\nConcepto: "+x.concepto:""}\n\nCuando hagas el pago, mándanos el comprobante por aquí y confirmamos tu pedido. ¡Gracias!`;
   if(tipo==="camino") return `¡${x.primero||"Hola"}, tu pedido ya llegó! 🖤 ${x.perfume?(plural(x.perfume)?cap(x.perfume)+" ya están listos":"Tu "+x.perfume+" ya está listo"):"Tu perfume ya está listo"}, sellado y envuelto para ti.\n\n📦 Te lo llevamos ${x.dia?"el "+x.dia:"hoy"}${x.horario?", de "+x.horario:""}.\n\n${LOTES.some(l=>l.lote)?"🔎 Garantía de originalidad:\n"+LOTES.filter(l=>l.lote).map(l=>`• ${l.perfume||"Tu perfume"}: lote ${l.lote}${l.fab?`, fabricado ${l.fab}`:""}`).join("\n")+"\nPuedes consultarlo tú mismo en checkfresh.com\n\n":""}Si necesitas cambiar el horario o la dirección, respóndenos por aquí.`;
   return tipo==="pago"
-    ? `¡Gracias por tu compra${n}! 🖤 Ya recibimos tu pago${x.perfume?(plural(x.perfume)?` de ${x.perfume}`:` de tu ${x.perfume}`):""} y ${plural(x.perfume)?"los":"lo"} estamos preparando. Te avisamos por aquí en cuanto esté listo para entregártelo.`
+    ? `¡Gracias por tu compra${n}! 🖤 Ya recibimos tu pago${x.perfume?(plural(x.perfume)?` de ${x.perfume}`:` de tu ${x.perfume}`):""} y ${plural(x.perfume)?"los":"lo"} estamos preparando. ${x.estimada?`📦 Entrega estimada: ${x.estimada}. `:""}Te confirmamos por aquí el día y horario de entrega.`
     : `¡${x.primero||"Hola"}, ${x.perfume?(plural(x.perfume)?x.perfume.replace(/^tus /,"tus ")+" ya están contigo":"tu "+x.perfume+" ya está contigo"):"tu perfume ya está contigo"}! 🖤 Gracias por confiar en Esencia Angelopolitana. Guarda este número: cuando se te ${plural(x.perfume)?"estén":"esté"} acabando o quieras regalar algo original, aquí estamos.\n\nSi te gustó la experiencia, tu opinión nos ayuda muchísimo ⭐\n${REVIEW}`;
 }
 function escala(){ $("#scaler").style.transform=`scale(${$("#frame").clientWidth/1080})` }
 let ejemplo=true;
 function pintar(){
   const x=datos(); $("#scaler").innerHTML=tipo==="datos"?tarjetaDatos(x):tipo==="pago"?tarjetaPago(x):tipo==="camino"?tarjetaCamino(x):tarjetaEntrega(x);
-  $("#horarioBox").hidden=$("#lotesBox").hidden=tipo!=="camino"; $("#pagoBox").hidden=tipo!=="datos";
+  $("#horarioBox").hidden=$("#lotesBox").hidden=tipo!=="camino"; $("#estimadaBox").hidden=tipo!=="pago"; $("#pagoBox").hidden=tipo!=="datos";
   document.querySelector('label[for="fecha"]').parentElement.hidden=tipo==="datos";
   pintaRapidos(x); $("#fechaLbl").textContent=tipo==="camino"?"Fecha de entrega":tipo==="entrega"?"Fecha en que se entregó":"Fecha del pago";
   ajustar(); escala(); $("#texto").textContent=mensaje(x);
   $("#ejemplo").hidden=!ejemplo; $("#out").hidden=$("#outHint").hidden=true;
 }
-["#nombre","#perfume","#fecha","#horario","#monto","#concepto"].forEach(s=>$(s).addEventListener("input",()=>{ejemplo=false;pintar()}));
+// entrega estimada = fecha del pago + 10 días hábiles (lunes a viernes), salvo que la cambies a mano
+let estimadaManual=false;
+function sumarHabiles(iso,n){ const [y,m,d]=iso.split("-").map(Number); const f=new Date(y,m-1,d); let k=0; while(k<n){ f.setDate(f.getDate()+1); const w=f.getDay(); if(w!==0&&w!==6) k++; } return `${f.getFullYear()}-${String(f.getMonth()+1).padStart(2,"0")}-${String(f.getDate()).padStart(2,"0")}`; }
+function autoEstimada(){ if(!estimadaManual&&$("#fecha").value) $("#estimada").value=sumarHabiles($("#fecha").value,10); }
+$("#fecha").addEventListener("input",autoEstimada);
+$("#estimada").addEventListener("input",()=>{ estimadaManual=!!$("#estimada").value; });
+autoEstimada();
+["#nombre","#perfume","#fecha","#horario","#monto","#concepto","#estimada"].forEach(s=>$(s).addEventListener("input",()=>{ejemplo=false;pintar()}));
 document.querySelectorAll(".seg button").forEach(b=>b.onclick=()=>{tipo=b.dataset.t;document.querySelectorAll(".seg button").forEach(x=>x.setAttribute("aria-pressed",x===b));pintar()});
 window.addEventListener("resize",escala);
 $("#lotes").addEventListener("input",e=>{const t=e.target; if(!t.dataset.k) return; LOTES[+t.dataset.i][t.dataset.k]=t.value.trim(); ejemplo=false; pintar()});
