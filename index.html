@@ -78,6 +78,31 @@ header p{margin:2px 0 0;color:var(--muted);font-size:.86rem}
 .pill{display:inline-block;border-radius:999px;padding:2px 9px;font-size:.75rem;font-weight:700;background:var(--gold);color:var(--gold-ink);margin-left:4px}
 .sep{height:1px;background:var(--line);margin:2px 0}
 .btn.wa{background:#25D366;color:#06210F}
+/* Selector de pedidos (en lugar de la lista nativa del celular) */
+.pk{display:grid;gap:10px}
+.pk-top{display:flex;align-items:center;gap:8px}
+.pk-tabs{flex:1;display:flex;gap:4px;background:var(--panel2);border-radius:999px;padding:4px;min-width:0}
+.pk-tabs button{flex:1;border:0;background:transparent;border-radius:999px;padding:8px 6px;font-size:.8rem;font-weight:700;color:var(--muted);cursor:pointer;white-space:nowrap}
+.pk-tabs button i{font-style:normal;font-weight:700;margin-left:3px;opacity:.75}
+.pk-tabs button[aria-selected="true"]{background:var(--gold);color:var(--gold-ink)}
+.pk-ico{flex:none;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--ink);display:grid;place-items:center;cursor:pointer}
+.pk-ico:disabled svg{animation:pkgira 1s linear infinite}
+@keyframes pkgira{to{transform:rotate(360deg)}}
+#pkBuscar{width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.pk-list{display:grid;gap:6px;max-height:300px;overflow-y:auto;padding-right:2px;overscroll-behavior:contain}
+.pk-row{display:grid;grid-template-columns:10px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;text-align:left;border:1px solid var(--line);background:var(--panel2);border-radius:12px;padding:11px 14px;cursor:pointer;color:var(--ink)}
+.pk-row:hover{border-color:rgba(201,169,110,.5)}
+.pk-row[aria-selected="true"]{border-color:var(--gold);background:rgba(201,169,110,.10)}
+.pk-dot{width:10px;height:10px;border-radius:50%}
+.pk-main{min-width:0}
+.pk-main b{display:block;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pk-main small{display:block;color:var(--muted);font-size:.78rem;margin-top:2px;letter-spacing:.02em}
+.pk-side{text-align:right}
+.pk-side b{display:block;font-weight:700;font-variant-numeric:tabular-nums}
+.pk-st{display:inline-block;margin-top:3px;font-size:.7rem;font-weight:700;letter-spacing:.04em;border-radius:999px;padding:2px 8px}
+.pk-empty{padding:16px;text-align:center;color:var(--muted);font-size:.86rem;border:1px dashed var(--line);border-radius:12px}
+.pk-cambiar{display:block;margin-top:10px;background:transparent;border:1px solid rgba(201,169,110,.55);border-radius:999px;padding:7px 14px;color:var(--gold);font-weight:700;font-size:.8rem;cursor:pointer}
+.pk-cambiar:hover{background:rgba(201,169,110,.12)}
 </style></head><body>
 
 <div class="wrap">
@@ -87,8 +112,20 @@ header p{margin:2px 0 0;color:var(--muted);font-size:.86rem}
   <form class="form" id="f" autocomplete="off">
     <div class="field" id="claveBox" hidden><label class="lbl" for="clave">Clave de tu hoja</label>
       <div class="row2"><input id="clave" placeholder="La ves en Perfumes → Ver clave del generador" autocomplete="off"><button type="button" class="btn" id="guardaClave">Guardar</button></div></div>
-    <div class="field"><label class="lbl" for="pedidoSel">Pedido</label>
-      <div class="row2"><select id="pedidoSel" aria-label="Elige un pedido de tu hoja" style="width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:11px 12px;color:var(--ink)"><option value="">Cargando pedidos de tu hoja…</option></select><button type="button" class="btn ghost" id="recargar" aria-label="Actualizar lista de pedidos" title="Actualizar lista" style="padding:11px 16px">↻</button></div>
+    <div class="field"><span class="lbl">Pedido</span>
+      <div class="pk" id="pk">
+        <div class="pk-top">
+          <div class="pk-tabs" role="tablist" aria-label="Filtrar pedidos">
+            <button type="button" role="tab" data-f="atender" aria-selected="true">Por atender <i id="nAtender">0</i></button>
+            <button type="button" role="tab" data-f="entregados" aria-selected="false">Entregados <i id="nEntregados">0</i></button>
+            <button type="button" role="tab" data-f="todos" aria-selected="false">Todos</button>
+          </div>
+          <button type="button" class="pk-ico" id="recargar" aria-label="Actualizar pedidos" title="Actualizar pedidos"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button>
+        </div>
+        <input id="pkBuscar" type="search" placeholder="Buscar por nombre o número de pedido" autocomplete="off" aria-label="Buscar pedido">
+        <div class="pk-list" id="pkList" role="listbox" aria-label="Pedidos"><div class="pk-empty">Cargando pedidos de tu hoja…</div></div>
+      </div>
+
       <div class="row2" id="manual" hidden><input id="pedido" placeholder="Ej. EA-7K2M" autocapitalize="characters" maxlength="20"><button type="submit" class="btn" id="buscar">Buscar</button></div>
       <button type="button" id="verManual" style="justify-self:start;background:none;border:0;padding:0;color:var(--muted);font-size:.8rem;text-decoration:underline;cursor:pointer">Escribir el número a mano</button></div>
     <div class="estado" id="estado">Elige un pedido de la lista para traer sus datos. Mientras, ves una tarjeta de ejemplo.</div>
@@ -371,25 +408,46 @@ function listaPerfumes(items){
 }
 function pintaClave(mostrar){ $("#claveBox").hidden=!mostrar; if(mostrar) $("#clave").focus() }
 $("#guardaClave").onclick=()=>{ const k=$("#clave").value.trim(); if(!k) return; lsSet("ea_clave_tarjetas",k); pintaClave(false); cargarPedidos(); if($("#pedido").value.trim()) buscar(); };
-/* Lista desplegable con los pedidos de tu hoja (los más recientes primero) */
+/* Selector de pedidos de tu hoja (los más recientes primero) */
 const MES3=["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
+let PEDIDOS=[], pkFiltro="atender";
+const ESTILO_ST={ "por confirmar":["#8F877A","rgba(143,135,122,.18)","#C9C2B6"], "confirmado":["#C9A96E","rgba(201,169,110,.14)","#E6D3AA"],
+  "pagado":["#C9A96E","#C9A96E","#1A1408"], "entregado":["#6FBF8E","rgba(111,191,142,.16)","#9ED8B4"], "cancelado":["#D9776B","rgba(217,119,107,.16)","#F0AFA6"] };
+const estiloSt=e=>ESTILO_ST[String(e||"").toLowerCase()]||ESTILO_ST["por confirmar"];
+const grupoSt=e=>/entregado/i.test(e)?"entregados":/cancelado/i.test(e)?"cancelados":"atender";
+function pintaPedidos(){
+  const q=norm($("#pkBuscar").value);
+  $("#nAtender").textContent=PEDIDOS.filter(p=>grupoSt(p.estatus)==="atender").length;
+  $("#nEntregados").textContent=PEDIDOS.filter(p=>grupoSt(p.estatus)==="entregados").length;
+  const xs=PEDIDOS.filter(p=>(pkFiltro==="todos"||grupoSt(p.estatus)===pkFiltro)&&(!q||norm(p.id+" "+p.cliente).includes(q)));
+  $("#pkList").innerHTML=xs.length?xs.map(p=>{ const [y,m,d]=(p.fecha||"").split("-").map(Number); const [c,bg,fg]=estiloSt(p.estatus);
+    return `<button type="button" class="pk-row" role="option" data-id="${esc(p.id)}" aria-selected="${PED&&PED.id===p.id}">
+      <span class="pk-dot" style="background:${c}"></span>
+      <span class="pk-main"><b>${esc(p.cliente||"Sin nombre")}</b><small>${esc(p.id)}${y?` · ${d} ${MES3[m-1]}`:""}</small></span>
+      <span class="pk-side">${p.total?`<b>$${Math.round(p.total).toLocaleString("es-MX")}</b>`:""}<span class="pk-st" style="background:${bg};color:${fg}">${esc(p.estatus||"Sin estatus")}</span></span></button>`; }).join("")
+    :`<div class="pk-empty">${PEDIDOS.length?(q?"Ningún pedido coincide con la búsqueda.":pkFiltro==="atender"?"No tienes pedidos por atender. 🎉":"No hay pedidos en esta vista."):"Aún no hay pedidos en tu hoja."}</div>`;
+}
+const norm=t=>String(t||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
 async function cargarPedidos(){
-  const sel=$("#pedidoSel"), clave=lsGet("ea_clave_tarjetas");
-  if(!clave){ sel.innerHTML=`<option value="">Primero escribe la clave de tu hoja</option>`; pintaClave(true); return }
-  sel.innerHTML=`<option value="">Cargando pedidos de tu hoja…</option>`; $("#recargar").disabled=true;
+  const clave=lsGet("ea_clave_tarjetas");
+  if(!clave){ $("#pkList").innerHTML=`<div class="pk-empty">Primero escribe la clave de tu hoja.</div>`; pintaClave(true); return }
+  $("#recargar").disabled=true;
   try{
     const r=await fetch(`${CATALOG_URL}?pedidos=1&clave=${encodeURIComponent(clave)}&t=${Date.now()}`); const d=await r.json();
-    if(!d.ok){ if(d.error==="clave"){ lsSet("ea_clave_tarjetas",""); pintaClave(true); sel.innerHTML=`<option value="">La clave no coincide</option>`; } else sel.innerHTML=`<option value="">No se pudo leer la lista</option>`; return }
-    if(!d.pedidos.length){ sel.innerHTML=`<option value="">Aún no hay pedidos en tu hoja</option>`; return }
-    const grupo=e=>/entregado/i.test(e)?"Entregados":/cancelado/i.test(e)?"Cancelados":"Por atender";
-    const etiqueta=p=>{ const [y,m,dd]=(p.fecha||"").split("-").map(Number); return `${p.id} · ${p.cliente||"Sin nombre"} · ${p.estatus||"Sin estatus"}${y?` · ${dd} ${MES3[m-1]}`:""}${p.total?` · $${Math.round(p.total).toLocaleString("es-MX")}`:""}`; };
-    const orden=["Por atender","Entregados","Cancelados"];
-    sel.innerHTML=`<option value="">Elige un pedido (${d.pedidos.length})</option>`+orden.map(g=>{ const xs=d.pedidos.filter(p=>grupo(p.estatus)===g); return xs.length?`<optgroup label="${g}">${xs.map(p=>`<option value="${esc(p.id)}">${esc(etiqueta(p))}</option>`).join("")}</optgroup>`:""; }).join("");
-    if(PED&&PED.id) sel.value=PED.id;
-  }catch(e){ sel.innerHTML=`<option value="">Sin conexión con tu hoja: escribe el número a mano</option>`; $("#manual").hidden=false; }
+    if(!d.ok){ if(d.error==="clave"){ lsSet("ea_clave_tarjetas",""); pintaClave(true); $("#pkList").innerHTML=`<div class="pk-empty">La clave no coincide. Cópiala otra vez desde tu hoja.</div>`; } else $("#pkList").innerHTML=`<div class="pk-empty">No se pudo leer la lista de pedidos.</div>`; return }
+    PEDIDOS=d.pedidos||[]; pintaPedidos();
+  }catch(e){ $("#pkList").innerHTML=`<div class="pk-empty">Sin conexión con tu hoja. Escribe el número a mano.</div>`; $("#manual").hidden=false; }
   finally{ $("#recargar").disabled=false }
 }
-$("#pedidoSel").addEventListener("change",e=>{ if(!e.target.value) return; $("#pedido").value=e.target.value; buscar(); });
+function abrirPicker(abierto){
+  $("#pk").hidden=!abierto; $("#verManual").hidden=!abierto||!$("#manual").hidden;
+  const b=document.getElementById("pkCambiar2"); if(b) b.remove();
+  if(!abierto) $("#estado").insertAdjacentHTML("beforeend",`<button type="button" class="pk-cambiar" id="pkCambiar2">Cambiar pedido</button>`);   // dentro del recuadro del pedido elegido
+}
+$("#pkList").addEventListener("click",e=>{ const b=e.target.closest(".pk-row"); if(!b) return; $("#pedido").value=b.dataset.id; buscar().then(()=>{ if(PED&&PED.id===b.dataset.id){ abrirPicker(false); pintaPedidos(); } }); });
+document.querySelectorAll(".pk-tabs button").forEach(b=>b.onclick=()=>{ pkFiltro=b.dataset.f; document.querySelectorAll(".pk-tabs button").forEach(x=>x.setAttribute("aria-selected",x===b)); pintaPedidos(); });
+$("#pkBuscar").addEventListener("input",pintaPedidos);
+document.addEventListener("click",e=>{ if(e.target.id==="pkCambiar2"){ abrirPicker(true); $("#pkBuscar").focus(); } });
 $("#recargar").onclick=cargarPedidos;
 $("#verManual").onclick=()=>{ $("#manual").hidden=false; $("#verManual").hidden=true; $("#pedido").focus(); };
 cargarPedidos();
