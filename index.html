@@ -363,14 +363,14 @@ document.addEventListener("click",e=>{ const b=e.target.closest("#frChips button
 function tarjetaFragancia(x){
   const p=FR.prod||{}; const nombre=p.nombre||x.perfume||"Tu fragancia"; const marca=p.marca||"";
   const det=[p.concentracion?({EDT:"Eau de Toilette",EDP:"Eau de Parfum",EDC:"Eau de Cologne",PARFUM:"Parfum",ELIXIR:"Elixir"}[String(p.concentracion).toUpperCase()]||p.concentracion):"",p.ml?p.ml+" ml":""].filter(Boolean).join(" · ");
-  const desc=recortar($("#frDesc").value,330);
+  const desc=$("#frDesc").value.trim().replace(/\s+/g," "), largo=desc.length>300; // siempre completa: si es larga va a todo lo ancho y la letra se ajusta sola
   const filas=[["Salida","Lo primero que sientes",$("#frSalida").value],["Corazón","Después de unos minutos",$("#frCorazon").value],["Fondo","Lo que permanece",$("#frFondo").value]].filter(f=>f[2].trim());
   const foto=FR.foto&&FR.fotoDe===p.id?`<img src="${FR.foto}" alt="" style="max-width:100%;max-height:100%;object-fit:contain;display:block">`:`<span style="width:230px;height:230px;display:block">${LOGO.replace('<svg ','<svg width="230" height="230" ')}</span>`;
   return `<div class="card" id="card"><div class="glow" style="background:radial-gradient(520px 520px at 24% 34%,rgba(201,169,110,.22),transparent 70%),radial-gradient(500px 380px at 100% 100%,rgba(201,169,110,.08),transparent 70%)"></div>
   <div class="in" style="padding:60px 84px 56px">
     <div class="c-brand">${LOGO}<div><b>ESENCIA ANGELOPOLITANA</b><small>Perfumes originales · Puebla</small></div></div>
-    <div style="margin-top:40px;display:grid;grid-template-columns:380px minmax(0,1fr);gap:44px;align-items:center">
-      <div style="height:470px;display:flex;align-items:center;justify-content:center;position:relative">
+    <div style="margin-top:${largo?30:40}px;display:grid;grid-template-columns:${largo?"330px":"380px"} minmax(0,1fr);gap:44px;align-items:center">
+      <div class="fr-foto" style="height:${largo?360:470}px;display:flex;align-items:center;justify-content:center;position:relative">
         <span style="position:absolute;left:50%;bottom:6px;width:300px;height:40px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.55),transparent)"></span>
         <div style="position:relative;width:100%;height:100%;display:flex;align-items:center;justify-content:center">${foto}</div></div>
       <div style="min-width:0">
@@ -378,16 +378,17 @@ function tarjetaFragancia(x){
         ${marca?`<div style="font-size:22px;letter-spacing:.24em;text-transform:uppercase;color:#C9A96E;margin-top:18px;font-weight:600">${esc(marca)}</div>`:""}
         <h1 class="c-h fit" data-max="520" style="font-size:70px;line-height:1.02;margin-top:8px">${esc(nombre)}</h1>
         ${det?`<div style="font-size:22px;color:#A8A093;margin-top:10px">${esc(det)}</div>`:""}
-        ${desc?`<p class="c-msg" style="font-size:24px;line-height:1.5;margin-top:22px">${esc(desc)}</p>`:""}
+        ${desc&&!largo?`<p class="c-msg fr-d" style="font-size:24px;line-height:1.5;margin-top:22px">${esc(desc)}</p>`:""}
       </div>
     </div>
+    ${desc&&largo?`<p class="c-msg fr-d" style="font-size:25px;line-height:1.5;margin-top:26px">${esc(desc)}</p>`:""}
     ${filas.length?`<div style="margin-top:34px;border:1px solid #4A4234;border-radius:26px;padding:8px 34px;background:rgba(201,169,110,.05)">
       ${filas.map((f,i)=>`<div style="display:grid;grid-template-columns:44px 230px minmax(0,1fr);gap:20px;align-items:center;padding:18px 0;${i?"border-top:1px solid #2C2A26":""}">
         <svg width="40" height="34" viewBox="0 0 40 34" aria-hidden="true"><path d="M20 2 L38 32 H2 Z" fill="none" stroke="#5A5040" stroke-width="2"/><path d="${["M20 2 L26 12 H14 Z","M14 12 H26 L32 22 H8 Z","M8 22 H32 L38 32 H2 Z"][["Salida","Corazón","Fondo"].indexOf(f[0])]}" fill="#C9A96E"/></svg>
         <div><div style="font-family:'PlayfairEA',serif;font-size:30px;font-weight:600;color:#F4EFE6">${f[0]}</div><div style="font-size:16px;color:#8F877A;margin-top:2px">${f[1]}</div></div>
         <div style="font-size:25px;line-height:1.35;color:#E6D3AA">${esc(f[2])}</div></div>`).join("")}
     </div>`:""}
-    <div style="margin-top:28px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px">
+    <div class="fr-tips" style="margin-top:28px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px">
       ${[["Muñecas y cuello","Aplícalo en puntos de pulso, sin frotar."],["A 15 cm de la piel","Una o dos atomizaciones bastan."],["Lejos de sol y humedad","Guárdalo en su caja, fuera del baño."]].map(([b,t])=>`<div style="border-top:2px solid #C9A96E;padding-top:14px"><b style="display:block;font-size:21px;color:#F4EFE6">${b}</b><span style="display:block;font-size:18px;color:#A8A093;margin-top:6px;line-height:1.38">${t}</span></div>`).join("")}
     </div>
     ${pieSimple(x.primero?"Disfrútalo, "+esc(x.primero):"Disfrútalo","¿Dudas sobre tu fragancia? Escríbenos, con gusto te asesoramos.")}
@@ -467,11 +468,21 @@ function pie(k,frase,t,s){
   return `<div class="c-bottom" style="width:100%;text-align:left"><div class="c-wa">${k}<b>222 491 8377</b>${frase?`<i>${frase}</i>`:""}</div>
     <div class="c-rev"><div class="t"><span class="c-stars">★★★★★</span><b>${t}</b>${s}</div><div class="c-qr">${QR}</div></div></div>`;
 }
+function ajustarDesc(){ // la descripción de "Tu fragancia" nunca se corta: achica letra, quita consejos y foto hasta que todo quepa
+  const box=document.querySelector("#card .in"), d=box&&box.querySelector(".fr-d"); if(!d) return;
+  const sobra=()=>box.scrollHeight>box.clientHeight+1; const fs0=parseFloat(d.style.fontSize); let fs=fs0;
+  const bajar=min=>{ while(sobra()&&fs>min){ fs-=1; d.style.fontSize=fs+"px"; } };
+  bajar(21); if(!sobra()) return;
+  const t=box.querySelector(".fr-tips"); if(t){ t.style.display="none"; fs=fs0; d.style.fontSize=fs+"px"; bajar(21); if(!sobra()) return; }
+  const ph=box.querySelector(".fr-foto"); if(ph){ let h=parseFloat(ph.style.height); while(sobra()&&h>240){ h-=20; ph.style.height=h+"px"; } }
+  bajar(15);
+}
 function ajustar(){ // achica nombres largos para que quepan en una línea
   document.querySelectorAll("#card .fit").forEach(el=>{
     const max=+el.dataset.max||el.parentElement.clientWidth; let fs=parseFloat(el.style.fontSize)||parseFloat(getComputedStyle(el).fontSize);
     el.style.display="inline-block"; while(el.scrollWidth>max&&fs>30){ fs-=2; el.style.fontSize=fs+"px" }
   });
+  ajustarDesc();
 }
 function mensaje(x){
   const n=x.primero?`, ${x.primero}`:"";
@@ -675,7 +686,7 @@ $("#frImg").addEventListener("change",async e=>{
     const {data}=await Tesseract.recognize(file,"spa",{logger:m=>{ if(m.status==="recognizing text") est.textContent=`Leyendo la imagen… ${Math.round(m.progress*100)}%`; }});
     const r=leerFicha(data&&data.text);
     // Todo el texto de la imagen va a la descripción; si trae una lista "Notas de salida: …", esas líneas se omiten.
-    const todo=String(data&&data.text||"").replace(/\r/g,"").replace(/[|]/g,"I").split(/\n\s*\n/).map(p=>p.replace(/-\n/g,"").replace(/\n/g," ").replace(/[ \t]{2,}/g," ").trim()).filter(p=>p.length>20).join(" ").replace(/\s+([.,;:])/g,"$1").trim();
+    const todo=String(data&&data.text||"").replace(/\r/g,"").replace(/[|]/g,"I").split(/\n\s*\n/).map(p=>p.replace(/-\n/g,"").replace(/\n/g," ").replace(/[ \t]{2,}/g," ").trim()).filter(p=>p.length>20).map(p=>/[.!?…:;,]$/.test(p)?p:p+".").join(" ").replace(/\s+([.,;:])/g,"$1").trim();
     const lista=/(salida|coraz[oó]n|fondo)\s*[:\-–]/i.test(String(data&&data.text||""));
     const desc=(lista&&r.desc?r.desc:todo).slice(0,1000);
     if(!desc){ est.textContent="No encontré texto claro en la imagen. Prueba con una captura más nítida, solo de la descripción."; return }
