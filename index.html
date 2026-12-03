@@ -186,8 +186,9 @@ label.btn{display:block;text-align:center}
       <p class="hint" style="margin:0">Las notas salen de tu hoja (Composicion). Si las cambias aquí, solo cambian en esta tarjeta.</p>
       <button type="button" class="btn ghost" id="frGuardar">Guardar descripción en mi hoja</button>
       <p class="hint" id="frGuardado" style="margin:0">Se guarda solo la descripción, en la columna nueva «Descripción tarjeta» de Productos. Tus notas y lo demás de tu hoja no cambian.</p></div>
-    <div class="field" id="estimadaBox" hidden><label class="lbl" for="estimada">Entrega estimada</label><input id="estimada" type="date">
-      <p class="hint" style="margin:0">Se calcula sola: 10 días hábiles después del pago. Puedes cambiarla.</p></div>
+    <div class="field" id="estimadaBox" hidden><span class="lbl">Entrega estimada (lapso)</span>
+      <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px"><label style="display:grid;gap:4px;font-size:.78rem;color:var(--muted)">Entre el<input id="estimadaDesde" type="date"></label><label style="display:grid;gap:4px;font-size:.78rem;color:var(--muted)">y el<input id="estimada" type="date"></label></div>
+      <p class="hint" style="margin:0">Se calcula igual que en tu página: de 5 a 10 días hábiles desde el día en que hizo el pedido. Puedes cambiar cualquiera de las dos fechas.</p></div>
     <div class="field" id="pagoBox" hidden><span class="lbl">Total y concepto</span>
       <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px"><input id="monto" type="number" min="0" step="1" placeholder="Total (ej. 1990)" aria-label="Total a pagar"><input id="concepto" maxlength="20" placeholder="Pedido (ej. EA-7K2M)" aria-label="Concepto o número de pedido"></div>
       <p class="hint">Opcional: si los dejas vacíos, la tarjeta solo muestra los datos de la cuenta.</p></div>
@@ -257,9 +258,20 @@ function datos(){
   const DIAS=["domingo","lunes","martes","miércoles","jueves","viernes","sábado"];
   const dia=y?`${DIAS[new Date(y,m-1,d).getDay()]} ${d} de ${["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"][m-1]}`:"";
   const [ey,em,ed]=($("#estimada").value||"").split("-").map(Number);
-  const estimada=ey?`${DIAS[new Date(ey,em-1,ed).getDay()]} ${ed} de ${["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"][em-1]}`:"";
+  const MES=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+  const [sy,sm,sd]=($("#estimadaDesde").value||"").split("-").map(Number);
+  let estimada="", estCorta="", estDias="";
+  if(ey){
+    const dH=DIAS[new Date(ey,em-1,ed).getDay()];
+    if(sy&&new Date(sy,sm-1,sd)<new Date(ey,em-1,ed)){
+      const dD=DIAS[new Date(sy,sm-1,sd).getDay()], mismoMes=sy===ey&&sm===em;
+      estimada=mismoMes?`entre el ${dD} ${sd} y el ${dH} ${ed} de ${MES[em-1]}`:`entre el ${dD} ${sd} de ${MES[sm-1]} y el ${dH} ${ed} de ${MES[em-1]}`;
+      estCorta=mismoMes?`Entre el ${sd} y el ${ed} de ${MES[em-1]}`:`Entre el ${sd} de ${MES[sm-1].slice(0,3)}. y el ${ed} de ${MES[em-1].slice(0,3)}.`;
+      estDias=`${cap(dD)} ${sd} – ${dH} ${ed}`;
+    } else { estimada=`${dH} ${ed} de ${MES[em-1]}`; estCorta=cap(estimada); }
+  }
   const monto=Math.round(+$("#monto").value||0), concepto=$("#concepto").value.trim().toUpperCase();
-  return {nombre,primero,monto,concepto,estimada,perfume:$("#perfume").value.trim(),fecha,dia,horario:$("#horario").value.trim(),mesAnio:y?`${MESES[m-1]} ${y}`:""};
+  return {nombre,primero,monto,concepto,estimada,estCorta,estDias,perfume:$("#perfume").value.trim(),fecha,dia,horario:$("#horario").value.trim(),mesAnio:y?`${MESES[m-1]} ${y}`:""};
 }
 const glowPago="background:radial-gradient(640px 560px at 50% 30%,rgba(201,169,110,.20),transparent 70%),radial-gradient(500px 400px at 100% 100%,rgba(201,169,110,.08),transparent 70%)";
 const glowEnt="background:radial-gradient(760px 520px at 50% 62%,rgba(201,169,110,.18),transparent 70%),radial-gradient(500px 380px at 0% 0%,rgba(201,169,110,.08),transparent 70%)";
@@ -276,8 +288,9 @@ function tarjetaPago(x){
     <p class="c-msg" style="margin-top:26px;max-width:860px">Recibimos tu pago${x.perfume?` de <b>${esc(x.perfume)}</b>`:""}. Ya ${plural(x.perfume)?"los":"lo"} estamos preparando para <b>entregárte${plural(x.perfume)?"los":"lo"} en tu domicilio</b>.</p>
     ${x.estimada?`<div style="margin-top:30px;width:100%;border:2px solid #C9A96E;border-radius:28px;padding:24px 36px;background:rgba(201,169,110,.09);display:flex;align-items:center;justify-content:space-between;gap:24px;text-align:left">
       <div><div class="c-k" style="font-size:17px">Entrega estimada</div>
-        <div class="fit" data-max="560" style="font-family:'PlayfairEA',serif;font-weight:600;font-size:52px;line-height:1.05;margin-top:8px;white-space:nowrap;color:#F4EFE6">${esc(cap(x.estimada))}</div></div>
-      <div style="font-size:20px;line-height:1.4;color:#A8A093;text-align:right;max-width:280px">Te confirmamos el día y el horario por WhatsApp</div></div>`:""}
+        <div class="fit" data-max="600" style="font-family:'PlayfairEA',serif;font-weight:600;font-size:50px;line-height:1.05;margin-top:8px;white-space:nowrap;color:#F4EFE6">${esc(x.estCorta)}</div>
+        ${x.estDias?`<div style="font-size:21px;color:#C9A96E;margin-top:8px;font-weight:600">${esc(x.estDias)}</div>`:""}</div>
+      <div style="font-size:19px;line-height:1.4;color:#A8A093;text-align:right;max-width:230px">Te confirmamos el día exacto y el horario por WhatsApp</div></div>`:""}
     <div class="c-badges" style="margin-top:${x.estimada?26:34}px"><span><b>✓</b>Original y sellado</span><span><b>✓</b>Con número de lote</span><span><b>✓</b>Entrega en Puebla</span></div>
     <p style="font-family:'PlayfairEA',serif;font-style:italic;font-size:34px;color:#E9DFC9;margin-top:${x.estimada?28:36}px">Que lo disfrutes mucho.<small style="display:block;font-family:'FigtreeEA',sans-serif;font-style:normal;font-size:19px;letter-spacing:.24em;text-transform:uppercase;color:#A8A093;margin-top:8px">Rubén · Esencia Angelopolitana</small></p>
     ${pieSimple("Dudas o pedidos","Te avisamos en cuanto tu perfume esté listo para entregártelo.")}
@@ -499,7 +512,7 @@ let ejemplo=true;
 /* ---------- pasos del proceso de venta: solo se ve el paso elegido ---------- */
 const PASOS=[
   {t:"datos",n:"Datos de pago",tit:"Datos para la transferencia",txt:"Mándala cuando el cliente confirme su pedido por WhatsApp. Lleva tu cuenta, el total y el número de pedido como concepto."},
-  {t:"pago",n:"Pago recibido",tit:"Confirma que recibiste su pago",txt:"Mándala en cuanto veas su comprobante. Lleva la fecha estimada de entrega resaltada (10 días hábiles)."},
+  {t:"pago",n:"Pago recibido",tit:"Confirma que recibiste su pago",txt:"Mándala en cuanto veas su comprobante. Lleva resaltado el lapso de entrega: las mismas fechas que le mostró la página al comprar (5 a 10 días hábiles)."},
   {t:"camino",n:"Listo para entrega",tit:"Su perfume ya llegó",txt:"Mándala cuando el perfume llegue de Amora y ya acordaron el día. Lleva el día, el horario y el número de lote."},
   {t:"ruta",n:"Vamos en camino",tit:"El día de la entrega",txt:"Sin tarjeta. Manda el primer mensaje al salir y comparte tu ubicación en tiempo real; el segundo, cuando estés a 5 minutos."},
   {t:"fragancia",n:"Tu fragancia",tit:"La ficha de su perfume",txt:"Mándala justo después de entregar: foto, descripción y notas. Si falta la descripción, súbela desde una imagen y guárdala en tu hoja."},
@@ -533,11 +546,17 @@ function pintar(){
 // entrega estimada = fecha del pago + 10 días hábiles (lunes a viernes), salvo que la cambies a mano
 let estimadaManual=false;
 function sumarHabiles(iso,n){ const [y,m,d]=iso.split("-").map(Number); const f=new Date(y,m-1,d); let k=0; while(k<n){ f.setDate(f.getDate()+1); const w=f.getDay(); if(w!==0&&w!==6) k++; } return `${f.getFullYear()}-${String(f.getMonth()+1).padStart(2,"0")}-${String(f.getDate()).padStart(2,"0")}`; }
-function autoEstimada(){ if(!estimadaManual&&$("#fecha").value) $("#estimada").value=sumarHabiles($("#fecha").value,10); }
+let desdeManual=false;
+// Igual que la página de venta: de 5 a 10 días hábiles (proveedor 3–8 + 2 propios) contados desde el día de la compra,
+// así el cliente ve aquí las mismas fechas que le mostró la página al comprar.
+const ETA_MIN=5, ETA_MAX=10;
+function baseEstimada(){ return PED&&/^\d{4}-\d{2}-\d{2}$/.test(PED.fecha||"")?PED.fecha:$("#fecha").value; }
+function autoEstimada(){ const b=baseEstimada(); if(!b) return; if(!estimadaManual) $("#estimada").value=sumarHabiles(b,ETA_MAX); if(!desdeManual) $("#estimadaDesde").value=sumarHabiles(b,ETA_MIN); }
 $("#fecha").addEventListener("input",autoEstimada);
 $("#estimada").addEventListener("input",()=>{ estimadaManual=!!$("#estimada").value; });
+$("#estimadaDesde").addEventListener("input",()=>{ desdeManual=!!$("#estimadaDesde").value; });
 autoEstimada();
-["#nombre","#perfume","#fecha","#horario","#monto","#concepto","#estimada"].forEach(s=>$(s).addEventListener("input",()=>{ejemplo=false;pintar()}));
+["#nombre","#perfume","#fecha","#horario","#monto","#concepto","#estimada","#estimadaDesde"].forEach(s=>$(s).addEventListener("input",()=>{ejemplo=false;pintar()}));
 document.querySelectorAll(".pasos button").forEach(b=>b.onclick=()=>irA(b.dataset.t));
 $("#siguiente").onclick=()=>{ const i=PASOS.findIndex(p=>p.t===tipo); if(i<PASOS.length-1){ irA(PASOS[i+1].t); $("#ayuda").scrollIntoView({behavior:"smooth",block:"start"}); } };
 window.addEventListener("resize",escala);
@@ -636,7 +655,7 @@ async function buscar(){
       else { st.className="estado err"; st.textContent=`No encontré el pedido ${id} en tu hoja. Revisa el número (ej. EA-7K2M).` }
       return;
     }
-    PED=d; ejemplo=false; FR.idx=0; pintaChipsFragancia(); elegirFragancia(0);
+    PED=d; ejemplo=false; estimadaManual=desdeManual=false; setTimeout(()=>{ autoEstimada(); pintar(); },0); FR.idx=0; pintaChipsFragancia(); elegirFragancia(0);
     LOTES=d.items.length?d.items.map(i=>({perfume:i.perfume,lote:i.lote||"",fab:i.fabricacion||""})):[{perfume:"",lote:"",fab:""}]; pintaLotes();
     $("#nombre").value=d.cliente; $("#perfume").value=listaPerfumes(d.items);
     const ent=/entregado/i.test(d.estatus);
