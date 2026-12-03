@@ -16,7 +16,7 @@
 [hidden]{display:none!important}
 body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;margin:0;
   padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:24px 48px}
-button,input,select{font:inherit;color:inherit}
+button,input,select,textarea{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .wrap{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:28px;align-items:start}
 header{grid-column:1/-1;display:flex;align-items:center;gap:14px}
@@ -39,7 +39,7 @@ header p{margin:2px 0 0;color:var(--muted);font-size:.86rem}
 .frame{width:100%;aspect-ratio:1080/1350;max-width:100%;border-radius:14px;overflow:hidden;border:1px solid var(--line);position:relative;background:#0A0A0B}
 .scaler{position:absolute;left:0;top:0;width:1080px;height:1350px;transform-origin:0 0}
 #out{width:100%;border-radius:14px;border:1px solid var(--line)}
-@media (max-width:760px){ .wrap{grid-template-columns:1fr} .prev{position:static} }
+@media (max-width:760px){ .wrap{grid-template-columns:1fr} .prev{position:static} body.ruta .prev{display:none} }
 
 /* ===== Tarjeta (todo en px: se dibuja a 1080×1350) ===== */
 .card{width:1080px;height:1350px;background:#0A0A0B;color:#F4EFE6;font-family:"FigtreeEA",sans-serif;overflow:hidden;position:relative}
@@ -79,6 +79,31 @@ header p{margin:2px 0 0;color:var(--muted);font-size:.86rem}
 .sep{height:1px;background:var(--line);margin:2px 0}
 .btn.wa{background:#25D366;color:#06210F}
 .seg button:last-child:nth-child(odd){grid-column:1/-1}
+/* Pasos del proceso de venta */
+.pasos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.pasos button{position:relative;display:grid;justify-items:center;gap:4px;border:1px solid var(--line);background:var(--panel2);border-radius:12px;padding:10px 4px 9px;font-size:.76rem;line-height:1.15;font-weight:700;color:var(--muted);cursor:pointer;text-align:center}
+.pasos button b{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line);font-size:.78rem;color:var(--ink)}
+.pasos button[aria-pressed="true"]{border-color:var(--gold);background:rgba(201,169,110,.14);color:var(--gold)}
+.pasos button[aria-pressed="true"] b{background:var(--gold);border-color:var(--gold);color:var(--gold-ink)}
+.pasos button.hecho b{background:#1F3A27;border-color:#2F6B43;color:#8FE0A8}
+.pasos button.hecho b::after{content:"✓"} .pasos button.hecho b span{display:none}
+.pasos button .sug{position:absolute;top:-7px;right:-4px;background:var(--gold);color:var(--gold-ink);border-radius:999px;font-size:.6rem;padding:2px 6px;letter-spacing:.04em}
+.ayuda{border-left:3px solid var(--gold);background:rgba(201,169,110,.07);border-radius:0 12px 12px 0;padding:12px 14px;display:grid;gap:4px}
+.ayuda b{font-family:var(--display);font-size:1.15rem;font-weight:600}
+.ayuda p{margin:0;font-size:.86rem;line-height:1.45;color:#DCD5C9}
+.ayuda small{font-size:.72rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
+.paso{display:grid;gap:16px}
+details.cli{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:0 14px}
+details.cli summary{cursor:pointer;padding:12px 0;font-size:.84rem;font-weight:700;color:var(--muted);list-style:none}
+details.cli summary::-webkit-details-marker{display:none}
+details.cli summary::before{content:"▸ ";color:var(--gold)} details.cli[open] summary::before{content:"▾ "}
+details.cli[open]{padding-bottom:14px} details.cli .field{margin-top:4px}
+details.cli .field input{background:var(--panel)}
+.btn.sig{background:transparent;border:1px solid rgba(201,169,110,.55);color:var(--gold)}
+label.btn{display:block;text-align:center}
+.ocr{display:grid;gap:6px;border:1px dashed rgba(201,169,110,.45);border-radius:12px;padding:12px}
+.sintarjeta{border:1px dashed var(--line);border-radius:14px;padding:28px 20px;text-align:center;color:var(--muted);font-size:.9rem;line-height:1.5}
+.sintarjeta b{display:block;font-family:var(--display);color:var(--ink);font-size:1.3rem;font-weight:600;margin-bottom:6px}
 .fr-chips{display:flex;flex-wrap:wrap;gap:6px}
 .fr-chips button{border:1px solid var(--line);background:var(--panel2);border-radius:999px;padding:7px 12px;font-size:.82rem;font-weight:600;color:var(--ink);cursor:pointer}
 .fr-chips button[aria-pressed="true"]{border-color:var(--gold);background:rgba(201,169,110,.14);color:var(--gold)}
@@ -112,7 +137,7 @@ header p{margin:2px 0 0;color:var(--muted);font-size:.86rem}
 
 <div class="wrap">
   <header><svg viewBox="0 0 200 200" aria-hidden="true"><defs><linearGradient id="eaG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F6E3AE"/><stop offset=".45" stop-color="#D4AE68"/><stop offset="1" stop-color="#8E6A2E"/></linearGradient><radialGradient id="eaI" cx=".5" cy=".45" r=".7"><stop offset="0" stop-color="#FFF8E6"/><stop offset=".7" stop-color="#F0DDAF"/><stop offset="1" stop-color="#C9A25E"/></radialGradient></defs><g transform="translate(100 100)"><circle r="97" fill="#0B0A08"/><circle r="92" fill="none" stroke="url(#eaG)" stroke-width="3.2"/><g transform="rotate(0)"><path d="M0,-87 C9,-78 19,-67 19,-58 C19,-48 9,-40 0,-33 C-9,-40 -19,-48 -19,-58 C-19,-67 -9,-78 0,-87 Z" fill="url(#eaG)"/><path d="M-14,-53 C-13,-65 -7,-75 -1,-81 C-4,-71 -6,-61 -4,-43 C-9,-45 -13,-49 -14,-53 Z" fill="#0B0A08"/></g><g transform="rotate(45)"><path d="M0,-87 C9,-78 19,-67 19,-58 C19,-48 9,-40 0,-33 C-9,-40 -19,-48 -19,-58 C-19,-67 -9,-78 0,-87 Z" fill="url(#eaG)"/><path d="M-14,-53 C-13,-65 -7,-75 -1,-81 C-4,-71 -6,-61 -4,-43 C-9,-45 -13,-49 -14,-53 Z" fill="#0B0A08"/></g><g transform="rotate(90)"><path d="M0,-87 C9,-78 19,-67 19,-58 C19,-48 9,-40 0,-33 C-9,-40 -19,-48 -19,-58 C-19,-67 -9,-78 0,-87 Z" fill="url(#eaG)"/><path d="M-14,-53 C-13,-65 -7,-75 -1,-81 C-4,-71 -6,-61 -4,-43 C-9,-45 -13,-49 -14,-53 Z" fill="#0B0A08"/></g><g transform="rotate(135)"><path d="M0,-87 C9,-78 19,-67 19,-58 C19,-48 9,-40 0,-33 C-9,-40 -19,-48 -19,-58 C-19,-67 -9,-78 0,-87 Z" fill="url(#eaG)"/><path d="M-14,-53 C-13,-65 -7,-75 -1,-81 C-4,-71 -6,-61 -4,-43 C-9,-45 -13,-49 -14,-53 Z" fill="#0B0A08"/></g><g transform="rotate(180)"><path d="M0,-87 C9,-78 19,-67 19,-58 C19,-48 9,-40 0,-33 C-9,-40 -19,-48 -19,-58 C-19,-67 -9,-78 0,-87 Z" fill="url(#eaG)"/><path d="M-14,-53 C-13,-65 -7,-75 -1,-81 C-4,-71 -6,-61 -4,-43 C-9,-45 -13,-49 -14,-53 Z" fill="#0B0A08"/></g><g transform="rotate(225)"><path d="M0,-87 C9,-78 19,-67 19,-58 C19,-48 9,-40 0,-33 C-9,-40 -19,-48 -19,-58 C-19,-67 -9,-78 0,-87 Z" fill="url(#eaG)"/><path d="M-14,-53 C-13,-65 -7,-75 -1,-81 C-4,-71 -6,-61 -4,-43 C-9,-45 -13,-49 -14,-53 Z" fill="#0B0A08"/></g><g transform="rotate(270)"><path d="M0,-87 C9,-78 19,-67 19,-58 C19,-48 9,-40 0,-33 C-9,-40 -19,-48 -19,-58 C-19,-67 -9,-78 0,-87 Z" fill="url(#eaG)"/><path d="M-14,-53 C-13,-65 -7,-75 -1,-81 C-4,-71 -6,-61 -4,-43 C-9,-45 -13,-49 -14,-53 Z" fill="#0B0A08"/></g><g transform="rotate(315)"><path d="M0,-87 C9,-78 19,-67 19,-58 C19,-48 9,-40 0,-33 C-9,-40 -19,-48 -19,-58 C-19,-67 -9,-78 0,-87 Z" fill="url(#eaG)"/><path d="M-14,-53 C-13,-65 -7,-75 -1,-81 C-4,-71 -6,-61 -4,-43 C-9,-45 -13,-49 -14,-53 Z" fill="#0B0A08"/></g><rect x="-5.5" y="-29" width="11" height="6" rx="1.2" fill="url(#eaG)"/><rect x="-8.5" y="-24" width="17" height="7" rx="1.6" fill="none" stroke="url(#eaG)" stroke-width="2.4"/><rect x="-18" y="-16" width="36" height="34" rx="6.5" fill="none" stroke="url(#eaG)" stroke-width="3.2"/><rect x="-12.5" y="-10.5" width="25" height="23" rx="3.5" fill="url(#eaI)"/></g></svg>
-    <div><h1>Tarjetas para Clientes</h1><p>Elige el pedido de la lista: los datos se toman de tu hoja y la tarjeta se arma sola.</p></div></header>
+    <div><h1>Tarjetas para Clientes</h1><p>Elige el pedido y el paso de la venta: solo verás lo que toca mandar en ese momento.</p></div></header>
 
   <form class="form" id="f" autocomplete="off">
     <div class="field" id="claveBox" hidden><label class="lbl" for="clave">Clave de tu hoja</label>
@@ -135,22 +160,32 @@ header p{margin:2px 0 0;color:var(--muted);font-size:.86rem}
       <button type="button" id="verManual" style="justify-self:start;background:none;border:0;padding:0;color:var(--muted);font-size:.8rem;text-decoration:underline;cursor:pointer">Escribir el número a mano</button></div>
     <div class="estado" id="estado">Elige un pedido de la lista para traer sus datos. Mientras, ves una tarjeta de ejemplo.</div>
     <div class="sep"></div>
-    <div class="field"><span class="lbl">Momento</span>
-      <div class="seg" role="group" aria-label="Tipo de tarjeta">
-        <button type="button" id="tDatos" data-t="datos" aria-pressed="false">Datos de pago</button>
-        <button type="button" id="tPago" data-t="pago" aria-pressed="true">Pago recibido</button>
-        <button type="button" id="tCamino" data-t="camino" aria-pressed="false">Listo para entrega</button>
-        <button type="button" id="tFragancia" data-t="fragancia" aria-pressed="false">Tu fragancia</button>
-        <button type="button" id="tEntrega" data-t="entrega" aria-pressed="false">Entregado</button>
+    <details class="cli" id="cliBox"><summary>Ver o corregir nombre y perfume</summary>
+      <div class="field"><label class="lbl" for="nombre">Nombre del cliente</label><input id="nombre" maxlength="40" value="Ana Lucía" placeholder="Se llena con el pedido"></div>
+      <div class="field" style="margin-top:10px"><label class="lbl" for="perfume">Perfume</label><input id="perfume" list="perfumes" maxlength="90" value="CH Good Girl EDP 80 ml" placeholder="Se llena con el pedido"><datalist id="perfumes"></datalist></div>
+    </details>
+    <div class="sep"></div>
+    <div class="field"><span class="lbl">Paso de la venta</span>
+      <div class="pasos" role="group" aria-label="Paso del proceso de venta">
+        <button type="button" data-t="datos" aria-pressed="false"><b><span>1</span></b>Datos de pago</button>
+        <button type="button" data-t="pago" aria-pressed="true"><b><span>2</span></b>Pago recibido</button>
+        <button type="button" data-t="camino" aria-pressed="false"><b><span>3</span></b>Listo para entrega</button>
+        <button type="button" data-t="ruta" aria-pressed="false"><b><span>4</span></b>Vamos en camino</button>
+        <button type="button" data-t="fragancia" aria-pressed="false"><b><span>5</span></b>Tu fragancia</button>
+        <button type="button" data-t="entrega" aria-pressed="false"><b><span>6</span></b>Entregado</button>
       </div></div>
-    <div class="field"><label class="lbl" for="nombre">Nombre del cliente</label><input id="nombre" maxlength="40" value="Ana Lucía" placeholder="Se llena con el pedido"></div>
-    <div class="field"><label class="lbl" for="perfume">Perfume</label><input id="perfume" list="perfumes" maxlength="90" value="CH Good Girl EDP 80 ml" placeholder="Se llena con el pedido"><datalist id="perfumes"></datalist></div>
+    <div class="ayuda" id="ayuda"><small id="ayPaso"></small><b id="ayTit"></b><p id="ayTxt"></p></div>
     <div class="field"><label class="lbl" for="fecha" id="fechaLbl">Fecha</label><input id="fecha" type="date"></div>
     <div class="field" id="fragBox" hidden><span class="lbl">Ficha del perfume</span>
       <div class="fr-chips" id="frChips" hidden></div>
       <p class="hint" id="frEstado" style="margin:0">Se toma de tu catálogo: foto, descripción y notas.</p>
-      <label class="lbl" for="frDesc" style="margin-top:6px">Descripción</label><textarea id="frDesc" maxlength="420"></textarea>
-      <div style="display:grid;gap:8px"><input id="frSalida" placeholder="Notas de salida" aria-label="Notas de salida"><input id="frCorazon" placeholder="Notas de corazón" aria-label="Notas de corazón"><input id="frFondo" placeholder="Notas de fondo" aria-label="Notas de fondo"></div></div>
+      <div class="ocr"><label class="btn ghost" for="frImg" id="frImgBtn">Leer descripción de una imagen</label><input type="file" id="frImg" accept="image/*" hidden>
+        <p class="hint" id="ocrEstado">Sube una captura con la descripción del perfume: el texto se lee solo y llena el campo Descripción. Las notas no cambian (salen de tu hoja). La imagen no se guarda ni se sube a ningún lado.</p></div>
+      <label class="lbl" for="frDesc" style="margin-top:6px">Descripción</label><textarea id="frDesc" maxlength="1000"></textarea>
+      <div style="display:grid;gap:8px"><input id="frSalida" placeholder="Notas de salida" aria-label="Notas de salida"><input id="frCorazon" placeholder="Notas de corazón" aria-label="Notas de corazón"><input id="frFondo" placeholder="Notas de fondo" aria-label="Notas de fondo"></div>
+      <p class="hint" style="margin:0">Las notas salen de tu hoja (Composicion). Si las cambias aquí, solo cambian en esta tarjeta.</p>
+      <button type="button" class="btn ghost" id="frGuardar">Guardar descripción en mi hoja</button>
+      <p class="hint" id="frGuardado" style="margin:0">Se guarda solo la descripción, en la columna nueva «Descripción tarjeta» de Productos. Tus notas y lo demás de tu hoja no cambian.</p></div>
     <div class="field" id="estimadaBox" hidden><label class="lbl" for="estimada">Entrega estimada</label><input id="estimada" type="date">
       <p class="hint" style="margin:0">Se calcula sola: 10 días hábiles después del pago. Puedes cambiarla.</p></div>
     <div class="field" id="pagoBox" hidden><span class="lbl">Total y concepto</span>
@@ -160,14 +195,15 @@ header p{margin:2px 0 0;color:var(--muted);font-size:.86rem}
       <div id="lotes" style="display:grid;gap:10px"></div>
       <p class="hint">Copia el lote de la caja, consúltalo en <a href="https://www.checkfresh.com/" target="_blank" rel="noopener" style="color:var(--gold)">CheckFresh.com</a> y escribe la fecha de fabricación que te dé (ej. 03/2026).</p></div>
     <div class="field" id="horarioBox" hidden><label class="lbl" for="horario">Horario de entrega</label><input id="horario" maxlength="40" value="4:00 a 6:00 pm" placeholder="Ej. 4:00 a 6:00 pm"></div>
+    <div class="paso" id="accCard">
     <button type="button" class="btn wa" id="enviar">Enviar por WhatsApp</button>
     <button type="button" class="btn ghost" id="bajar">Descargar imagen</button>
     <p class="hint" id="bajarHint">La imagen sale en 1080 × 1350, el tamaño ideal para WhatsApp.</p>
     <div class="field"><span class="lbl">Mensaje para acompañarla</span><p class="msg" id="texto"></p></div>
     <button type="button" class="btn ghost" id="copiar">Copiar mensaje</button>
-    <div class="sep"></div>
-    <div class="field"><span class="lbl">Mensajes del día de la entrega</span>
-      <p class="hint" style="margin:0">Sin tarjeta: solo texto y tu ubicación en tiempo real.</p>
+    </div>
+    <div class="paso" id="rutaBox" hidden>
+    <div class="field">
       <div class="row2" style="grid-template-columns:auto minmax(0,1fr);align-items:center"><label for="minutos" style="font-size:.86rem;color:var(--muted)">Llegamos en</label>
         <div style="display:flex;align-items:center;gap:8px"><input id="minutos" type="number" min="5" max="180" step="5" value="25" style="width:90px"><span style="font-size:.86rem;color:var(--muted)">minutos</span></div></div></div>
     <div class="field"><span class="lbl">1 · Al salir</span><p class="msg" id="msgSalida"></p>
@@ -175,11 +211,14 @@ header p{margin:2px 0 0;color:var(--muted);font-size:.86rem}
       <p class="hint" style="margin:0">Después de enviarlo, en el chat: 📎 → Ubicación → <b>Compartir ubicación en tiempo real</b> → 1 hora.</p></div>
     <div class="field"><span class="lbl">2 · Al estar cerca</span><p class="msg" id="msgCerca"></p>
       <div class="row2" style="grid-template-columns:1fr 1fr"><button type="button" class="btn ghost" data-copia="msgCerca">Copiar</button><button type="button" class="btn wa" data-wa="msgCerca">Abrir WhatsApp</button></div></div>
+    </div>
+    <button type="button" class="btn sig" id="siguiente">Siguiente paso</button>
   </form>
 
   <div class="prev">
     <span class="lbl">Vista previa <span id="ejemplo">· datos de ejemplo</span></span>
     <div class="frame" id="frame"><div class="scaler" id="scaler"></div></div>
+    <div class="sintarjeta" id="sinTarjeta" hidden><b>Este paso no lleva tarjeta</b>Solo mandas los dos mensajes y compartes tu ubicación en tiempo real desde WhatsApp.</div>
     <img id="out" alt="Tarjeta generada" hidden>
     <p class="hint" id="outHint" hidden>Si el botón no descarga en tu celular, mantén presionada esta imagen y elige «Guardar imagen».</p>
   </div>
@@ -311,8 +350,8 @@ async function elegirFragancia(i){
   let p=null; if(it){ p=cat.find(c=>c.id===it.idProducto)||cat.find(c=>norm(c.marca+" "+c.nombre)===norm(it.perfume))||null; }
   if(!it){ const t=norm($("#perfume").value); p=cat.find(c=>t&&norm(c.marca+" "+c.nombre+" "+(c.concentracion||"")+" "+(c.ml||"")).includes(t.replace(/\s*ml$/,"")))||cat.find(c=>t&&t.includes(norm(c.nombre)))||null; }
   FR.prod=p;
-  $("#frDesc").value=p?(p.descripcion||descAuto(p)):""; $("#frSalida").value=p?notas(p.salida):""; $("#frCorazon").value=p?notas(p.corazon):""; $("#frFondo").value=p?notas(p.fondo):"";
-  $("#frEstado").textContent=p?(p.descripcion?"Datos tomados de tu catálogo.":"Tu catálogo no tiene descripción para este perfume: se armó una con sus notas. Puedes ajustarla."):"No encontré este perfume en tu catálogo: escribe la descripción y las notas a mano.";
+  $("#frDesc").value=p?(p.ficha||p.descripcion||descAuto(p)):""; $("#frSalida").value=p?notas(p.salida):""; $("#frCorazon").value=p?notas(p.corazon):""; $("#frFondo").value=p?notas(p.fondo):"";
+  $("#frEstado").textContent=p?(p.ficha?"Descripción tomada de tu hoja (columna Descripción tarjeta).":p.descripcion?"Datos tomados de tu catálogo. Si tienes una descripción más completa, súbela desde una imagen.":"Tu catálogo no tiene descripción para este perfume: se armó una con sus notas. Puedes ajustarla."):"No encontré este perfume en tu catálogo: escribe la descripción y las notas a mano.";
   pintar(); if(p){ $("#frEstado").textContent+=" Cargando foto…"; await cargarFoto(p); $("#frEstado").textContent=$("#frEstado").textContent.replace(" Cargando foto…",FR.foto?"":" (No se pudo cargar la foto: la tarjeta lleva tu logo.)"); pintar(); }
 }
 function pintaChipsFragancia(){
@@ -446,14 +485,39 @@ function mensaje(x){
 }
 function escala(){ $("#scaler").style.transform=`scale(${$("#frame").clientWidth/1080})` }
 let ejemplo=true;
+/* ---------- pasos del proceso de venta: solo se ve el paso elegido ---------- */
+const PASOS=[
+  {t:"datos",n:"Datos de pago",tit:"Datos para la transferencia",txt:"Mándala cuando el cliente confirme su pedido por WhatsApp. Lleva tu cuenta, el total y el número de pedido como concepto."},
+  {t:"pago",n:"Pago recibido",tit:"Confirma que recibiste su pago",txt:"Mándala en cuanto veas su comprobante. Lleva la fecha estimada de entrega resaltada (10 días hábiles)."},
+  {t:"camino",n:"Listo para entrega",tit:"Su perfume ya llegó",txt:"Mándala cuando el perfume llegue de Amora y ya acordaron el día. Lleva el día, el horario y el número de lote."},
+  {t:"ruta",n:"Vamos en camino",tit:"El día de la entrega",txt:"Sin tarjeta. Manda el primer mensaje al salir y comparte tu ubicación en tiempo real; el segundo, cuando estés a 5 minutos."},
+  {t:"fragancia",n:"Tu fragancia",tit:"La ficha de su perfume",txt:"Mándala justo después de entregar: foto, descripción y notas. Si falta la descripción, súbela desde una imagen y guárdala en tu hoja."},
+  {t:"entrega",n:"Entregado",tit:"Gracias y reseña",txt:"Mándala al día siguiente de la entrega. Es la única que pide reseña en Google (lleva el QR)."}
+];
+function envios(){ try{ return JSON.parse(lsGet("ea_envios")||"{}")||{} }catch(e){ return {} } }
+function marcarEnviado(t){ if(!PED||!PED.id) return; const e=envios(); (e[PED.id]=e[PED.id]||{})[t]=Date.now(); const ks=Object.keys(e); while(ks.length>150) delete e[ks.shift()]; lsSet("ea_envios",JSON.stringify(e)); marcas(); }
+function marcas(){ const e=PED&&PED.id?(envios()[PED.id]||{}):{}; document.querySelectorAll(".pasos button").forEach(b=>{ b.classList.toggle("hecho",!!e[b.dataset.t]); b.title=e[b.dataset.t]?"Ya enviado a este cliente":""; }); }
+function pasoSugerido(d){
+  const st=String(d.estatus||""), e=envios()[d.id]||{}, orden=PASOS.map(p=>p.t);
+  let i=/cancelad/i.test(st)?0:/entregad/i.test(st)?4:/camino|ruta|listo|lleg|enviad/i.test(st)?2:/pagad/i.test(st)?1:0;
+  while(i<orden.length-1&&e[orden[i]]) i++;
+  return orden[i];
+}
+function irA(t){ tipo=t; if(tipo==="fragancia"&&!FR.prod) elegirFragancia(FR.idx); pintar(); }
 function pintar(){
-  const x=datos(); $("#scaler").innerHTML=tipo==="fragancia"?tarjetaFragancia(x):tipo==="datos"?tarjetaDatos(x):tipo==="pago"?tarjetaPago(x):tipo==="camino"?tarjetaCamino(x):tarjetaEntrega(x);
-  $("#fragBox").hidden=tipo!=="fragancia"; 
+  const x=datos(), ruta=tipo==="ruta", i=PASOS.findIndex(p=>p.t===tipo), P=PASOS[i];
+  document.querySelectorAll(".pasos button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.t===tipo));
+  $("#ayPaso").textContent=`Paso ${i+1} de ${PASOS.length} · ${P.n}`; $("#ayTit").textContent=P.tit; $("#ayTxt").textContent=P.txt;
+  document.body.classList.toggle("ruta",ruta); $("#frame").hidden=ruta; $("#sinTarjeta").hidden=!ruta; $("#accCard").hidden=ruta; $("#rutaBox").hidden=!ruta;
+  $("#fragBox").hidden=tipo!=="fragancia";
   $("#horarioBox").hidden=$("#lotesBox").hidden=tipo!=="camino"; $("#estimadaBox").hidden=tipo!=="pago"; $("#pagoBox").hidden=tipo!=="datos";
-  document.querySelector('label[for="fecha"]').parentElement.hidden=tipo==="datos"||tipo==="fragancia";
-  pintaRapidos(x); $("#fechaLbl").textContent=tipo==="camino"?"Fecha de entrega":tipo==="entrega"?"Fecha en que se entregó":"Fecha del pago";
-  ajustar(); escala(); $("#texto").textContent=mensaje(x);
-  $("#ejemplo").hidden=!ejemplo; $("#out").hidden=$("#outHint").hidden=true;
+  document.querySelector('label[for="fecha"]').parentElement.hidden=tipo==="datos"||tipo==="fragancia"||ruta;
+  $("#fechaLbl").textContent=tipo==="camino"?"Fecha de entrega":tipo==="entrega"?"Fecha en que se entregó":"Fecha del pago";
+  pintaRapidos(x);
+  if(!ruta){ $("#scaler").innerHTML=tipo==="fragancia"?tarjetaFragancia(x):tipo==="datos"?tarjetaDatos(x):tipo==="pago"?tarjetaPago(x):tipo==="camino"?tarjetaCamino(x):tarjetaEntrega(x); ajustar(); escala(); $("#texto").textContent=mensaje(x); }
+  const sig=PASOS[i+1]; $("#siguiente").hidden=!sig; if(sig) $("#siguiente").textContent=`Siguiente paso: ${sig.n} →`;
+  marcas();
+  $("#ejemplo").hidden=!ejemplo||ruta; $("#out").hidden=$("#outHint").hidden=true;
 }
 // entrega estimada = fecha del pago + 10 días hábiles (lunes a viernes), salvo que la cambies a mano
 let estimadaManual=false;
@@ -463,7 +527,8 @@ $("#fecha").addEventListener("input",autoEstimada);
 $("#estimada").addEventListener("input",()=>{ estimadaManual=!!$("#estimada").value; });
 autoEstimada();
 ["#nombre","#perfume","#fecha","#horario","#monto","#concepto","#estimada"].forEach(s=>$(s).addEventListener("input",()=>{ejemplo=false;pintar()}));
-document.querySelectorAll(".seg button").forEach(b=>b.onclick=()=>{tipo=b.dataset.t; if(tipo==="fragancia"&&!FR.prod) elegirFragancia(FR.idx);document.querySelectorAll(".seg button").forEach(x=>x.setAttribute("aria-pressed",x===b));pintar()});
+document.querySelectorAll(".pasos button").forEach(b=>b.onclick=()=>irA(b.dataset.t));
+$("#siguiente").onclick=()=>{ const i=PASOS.findIndex(p=>p.t===tipo); if(i<PASOS.length-1){ irA(PASOS[i+1].t); $("#ayuda").scrollIntoView({behavior:"smooth",block:"start"}); } };
 window.addEventListener("resize",escala);
 $("#lotes").addEventListener("input",e=>{const t=e.target; if(!t.dataset.k) return; LOTES[+t.dataset.i][t.dataset.k]=t.value.trim(); ejemplo=false; pintar()});
 pintaLotes();
@@ -490,10 +555,10 @@ $("#bajar").onclick=()=>ocupado($("#bajar"),async()=>{ descargar(await imagen())
 $("#enviar").onclick=()=>ocupado($("#enviar"),async()=>{
   const img=await imagen(), texto=$("#texto").textContent;
   const file=new File([img.blob],img.nombre,{type:"image/png"});
-  if(navigator.canShare&&navigator.canShare({files:[file]})){ await navigator.share({files:[file],text:texto}); $("#bajarHint").textContent="Elige WhatsApp y el chat del cliente."; return }
+  if(navigator.canShare&&navigator.canShare({files:[file]})){ await navigator.share({files:[file],text:texto}); marcarEnviado(tipo); $("#bajarHint").textContent="Elige WhatsApp y el chat del cliente."; return }
   descargar(img);
   const tel=PED&&PED.telefono?(PED.telefono.length===10?"52"+PED.telefono:PED.telefono):"";
-  window.open(`https://wa.me/${tel}?text=${encodeURIComponent(texto)}`,"_blank","noopener");
+  window.open(`https://wa.me/${tel}?text=${encodeURIComponent(texto)}`,"_blank","noopener"); marcarEnviado(tipo);
   $("#bajarHint").textContent=tel?"Se descargó la imagen y se abrió el chat del cliente: adjunta la imagen y envía.":"Se descargó la imagen. El pedido no tiene teléfono: elige el chat en WhatsApp.";
 });
 
@@ -564,8 +629,8 @@ async function buscar(){
     LOTES=d.items.length?d.items.map(i=>({perfume:i.perfume,lote:i.lote||"",fab:i.fabricacion||""})):[{perfume:"",lote:"",fab:""}]; pintaLotes();
     $("#nombre").value=d.cliente; $("#perfume").value=listaPerfumes(d.items);
     const ent=/entregado/i.test(d.estatus);
-    tipo=ent?"entrega":/pagado/i.test(d.estatus)?"pago":"datos";
-    $("#monto").value=d.total?Math.round(d.total):""; $("#concepto").value=d.id||""; document.querySelectorAll(".seg button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.t===tipo));
+    tipo=pasoSugerido(d);
+    $("#monto").value=d.total?Math.round(d.total):""; $("#concepto").value=d.id||"";
     const piezas=d.items.reduce((a,i)=>a+i.cantidad,0);
     const aviso=/cancelado/i.test(d.estatus)?" · Ojo: este pedido está cancelado.":"";
     st.className="estado "+(aviso?"err":"ok");
@@ -576,6 +641,71 @@ async function buscar(){
 }
 $("#f").addEventListener("submit",e=>{e.preventDefault();buscar()});
 const q0=new URLSearchParams(location.search).get("pedido"); if(q0){ $("#pedido").value=q0; setTimeout(buscar,50) }
+/* ---------- leer la descripción desde una imagen (la imagen no se guarda: se lee en tu celular y se descarta) ---------- */
+function leerFicha(texto){
+  const t=String(texto||"").replace(/\r/g,"").replace(/[|]/g,"I").replace(/[ \t]+/g," ");
+  const parrafos=t.split(/\n\s*\n/).map(p=>p.replace(/-\n/g,"").replace(/\n/g," ").replace(/\s{2,}/g," ").trim()).filter(p=>p.length>20);
+  let todo=parrafos.join(" ");
+  let iNotas=parrafos.findIndex(p=>/notas? de salida|notas? de (coraz|fondo)|pir[aá]mide/i.test(p));
+  let desc="";
+  if(iNotas>0) desc=parrafos.slice(0,iNotas).join(" ");
+  else if(iNotas<0) desc=parrafos.join(" ");
+  else { const k=todo.search(/(las )?notas? de salida/i); desc=k>0?todo.slice(0,k):""; }
+  desc=desc.replace(/\s+([.,;])/g,"$1").trim(); if(desc&&!/[.!?…]$/.test(desc)) desc+=".";
+  const limpiar=x=>String(x||"").replace(/\b(el|la|los|las|un|una|unos|unas|notas? de|toques? de)\b/gi," ").split(/\s*,\s*|\s+y\s+|\s+e\s+/).map(w=>w.replace(/[^A-Za-zÁÉÍÓÚÜÑáéíóúüñ\s]/g,"").trim()).filter(w=>w&&w.length>1&&w.split(" ").length<=3).map(w=>w.charAt(0).toUpperCase()+w.slice(1).toLowerCase()).join(", ");
+  const verbos="(?:aportan?|ofrecen?|crean?|dan|brindan?|dejan?|combinan?|aportando|ofreciendo|creando|dejando|que|para|confieren|otorgan|envuelven)";
+  const m=(re)=>{ const r=todo.match(re); return r?limpiar(r[1]):""; };
+  // formato de lista: "Notas de salida: bergamota, limón"
+  const lin=k=>{ const r=t.match(new RegExp("(?:notas?\\s+de\\s+)?"+k+"\\s*[:\\-–]\\s*([^\\n]+)","i")); return r?limpiar(r[1].replace(/\.$/,"")):""; };
+  const ls=lin("salida"), lc=lin("coraz[oó]n"), lf=lin("fondo");
+  if(ls||lc||lf){ const d2=t.split("\n").filter(l=>l.trim()&&!/(salida|coraz[oó]n|fondo)\s*[:\-–]/i.test(l)).join(" ").replace(/\s{2,}/g," ").trim(); return {desc:desc||d2,salida:ls,corazon:lc,fondo:lf}; }
+  const salida=m(new RegExp("salida[^.]*?(?:combinan|son|incluyen|con|presenta|:|de)\\s+(.+?)(?:,\\s*"+verbos+"|\\s+"+verbos+"\\b|\\.|;)","i"));
+  const corazon=m(new RegExp("coraz[oó]n[,:]?\\s*(?:(?:est[aá]\\s+(?:compuesto|formado|hecho)\\s+(?:por|de)|est[aá]|se encuentran?|tiene|presenta|son|lleva)\\s+)?(?:de\\s+)?(.+?)(?:,\\s*"+verbos+"|\\s+"+verbos+"\\b|\\.|;)","i"));
+  const fondo=m(new RegExp("fondo[,:]?\\s*(?:(?:est[aá]\\s+(?:compuesto|formado|hecho)\\s+(?:por|de)|est[aá]|se encuentran?|tiene|presenta|son|lleva)\\s+)?(?:de\\s+|con\\s+)?(.+?)(?:,\\s*"+verbos+"|\\s+"+verbos+"\\b|\\.|;)","i"));
+  return {desc,salida,corazon,fondo};
+}
+
+let TESS=null;
+function cargarOCR(){ if(window.Tesseract) return Promise.resolve(); if(!TESS) TESS=new Promise((ok,no)=>{ const sc=document.createElement("script"); sc.src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"; sc.onload=ok; sc.onerror=()=>{ TESS=null; no(new Error("sin conexión")) }; document.head.appendChild(sc); }); return TESS; }
+$("#frImg").addEventListener("change",async e=>{
+  const file=e.target.files&&e.target.files[0]; e.target.value=""; if(!file) return;
+  const est=$("#ocrEstado"), btn=$("#frImgBtn"); btn.style.pointerEvents="none"; btn.style.opacity=".5";
+  try{
+    est.textContent="Preparando el lector de texto… (la primera vez tarda unos segundos)"; await cargarOCR();
+    const {data}=await Tesseract.recognize(file,"spa",{logger:m=>{ if(m.status==="recognizing text") est.textContent=`Leyendo la imagen… ${Math.round(m.progress*100)}%`; }});
+    const r=leerFicha(data&&data.text);
+    // Todo el texto de la imagen va a la descripción; si trae una lista "Notas de salida: …", esas líneas se omiten.
+    const todo=String(data&&data.text||"").replace(/\r/g,"").replace(/[|]/g,"I").split(/\n\s*\n/).map(p=>p.replace(/-\n/g,"").replace(/\n/g," ").replace(/[ \t]{2,}/g," ").trim()).filter(p=>p.length>20).join(" ").replace(/\s+([.,;:])/g,"$1").trim();
+    const lista=/(salida|coraz[oó]n|fondo)\s*[:\-–]/i.test(String(data&&data.text||""));
+    const desc=(lista&&r.desc?r.desc:todo).slice(0,1000);
+    if(!desc){ est.textContent="No encontré texto claro en la imagen. Prueba con una captura más nítida, solo de la descripción."; return }
+    $("#frDesc").value=desc;
+    ejemplo=false; pintar();
+    est.textContent="Listo: revisa el texto (puedes corregirlo) y toca «Guardar descripción en mi hoja» para no volver a subir la imagen.";
+    $("#frGuardado").textContent="La descripción todavía no está guardada en tu hoja.";
+  }catch(err){ est.textContent="No se pudo leer la imagen ("+(err&&err.message||err)+"). Revisa tu internet e intenta otra vez."; }
+  finally{ btn.style.pointerEvents=""; btn.style.opacity=""; }
+});
+/* ---------- guardar descripción y notas en tu hoja (Productos y Composicion) ---------- */
+$("#frGuardar").onclick=async()=>{
+  const g=$("#frGuardado"), b=$("#frGuardar"), p=FR.prod;
+  if(!p||!p.id){ g.textContent="Este perfume no está en tu catálogo, así que no hay dónde guardarlo. Revisa que el pedido tenga el perfume correcto."; return }
+  const clave=lsGet("ea_clave_tarjetas"); if(!clave){ pintaClave(true); g.textContent="Primero guarda la clave de tu hoja (arriba)."; return }
+  const ficha={tipo:"ficha",clave,id:p.id,descripcion:$("#frDesc").value.trim()};
+  if(!ficha.descripcion){ g.textContent="Escribe o sube la descripción primero."; return }
+  b.disabled=true; b.textContent="Guardando…"; let ok=false, err="";
+  const opts={method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(ficha)};
+  try{ const r=await fetch(CATALOG_URL,opts); const d=await r.json(); ok=!!d.ok; err=d.error||""; }
+  catch(e){ try{ await fetch(CATALOG_URL,Object.assign({mode:"no-cors"},opts)); ok=true; err="sinconfirmar"; }catch(e2){ err="red"; } }
+  b.disabled=false; b.textContent="Guardar descripción en mi hoja";
+  if(ok){
+    p.ficha=ficha.descripcion;
+    g.textContent=err==="sinconfirmar"?"Enviado a tu hoja. Si en un minuto no lo ves en Productos (columna Descripción tarjeta), revisa que publicaste la nueva versión del script.":"Guardado en tu hoja ✓ (Productos → Descripción tarjeta). La próxima vez que vendas este perfume ya sale sola.";
+    $("#frEstado").textContent="Descripción tomada de tu hoja (columna Descripción tarjeta).";
+  } else if(err==="clave"){ lsSet("ea_clave_tarjetas",""); pintaClave(true); g.textContent="La clave no coincide. Cópiala otra vez desde tu hoja y vuelve a guardar."; }
+  else if(err==="red"){ g.textContent="No me pude conectar con tu hoja. Revisa tu internet e intenta otra vez."; }
+  else g.textContent="Tu hoja todavía no acepta fichas: en Apps Script publica una nueva versión del código (Implementar → Administrar implementaciones → Nueva versión). Detalle: "+err;
+};
 /* ---------- mensajes rápidos del día de entrega ---------- */
 function pintaRapidos(x){
   const n=x.primero?`, ${x.primero}`:"";
@@ -591,7 +721,7 @@ document.querySelectorAll("[data-copia]").forEach(b=>b.onclick=async()=>{ const 
   setTimeout(()=>b.textContent=t0,2000) });
 function telCliente(){ return typeof PED!=="undefined"&&PED&&PED.telefono?(PED.telefono.length===10?"52"+PED.telefono:PED.telefono):""; }
 document.querySelectorAll("[data-wa]").forEach(b=>{ b.onclick=null; b.addEventListener("click",()=>{
-  const a=document.createElement("a"); a.href=`https://wa.me/${telCliente()}?text=${encodeURIComponent($("#"+b.dataset.wa).textContent)}`; a.target="_blank"; a.rel="noopener"; document.body.appendChild(a); a.click(); a.remove(); }) });
+  const a=document.createElement("a"); a.href=`https://wa.me/${telCliente()}?text=${encodeURIComponent($("#"+b.dataset.wa).textContent)}`; a.target="_blank"; a.rel="noopener"; document.body.appendChild(a); a.click(); a.remove(); if(b.dataset.wa==="msgSalida") marcarEnviado("ruta"); }) });
 $("#copiar").onclick=async()=>{ const t=$("#texto").textContent;
   try{ await navigator.clipboard.writeText(t); $("#copiar").textContent="Mensaje copiado" }
   catch(e){ const r=document.createRange(); r.selectNodeContents($("#texto")); const s=getSelection(); s.removeAllRanges(); s.addRange(r); $("#copiar").textContent="Selecciona y copia el texto" }
