@@ -187,9 +187,23 @@ body.v-precios .form, body.v-precios .prev{display:none}
 .pz-chips button{border:1px solid var(--line);background:var(--panel2);border-radius:999px;padding:7px 12px;font-size:.8rem;font-weight:700;color:var(--muted);cursor:pointer}
 .pz-chips button[aria-pressed="true"]{background:var(--gold);border-color:var(--gold);color:var(--gold-ink)}
 .pz-top select{margin-left:auto;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
-.pz-head,.pz-row{display:grid;grid-template-columns:minmax(0,1fr) 78px 78px 58px 86px;gap:10px;align-items:center}
+.pz-head,.pz-row{display:grid;grid-template-columns:44px minmax(0,1fr) 78px 78px 58px 86px;gap:10px;align-items:center}
+.pz-th{width:44px;height:44px;border-radius:10px;background:#0A0A0B;border:1px solid var(--line);display:grid;place-items:center;overflow:hidden}
+.pz-th img{width:100%;height:100%;object-fit:contain}
+.pz-th svg{width:70%;height:70%;opacity:.35}
+.pz-sug button{grid-template-columns:36px minmax(0,1fr);align-items:center;column-gap:10px}
+.pz-sug .pz-th{width:36px;height:36px;border-radius:8px;grid-row:span 2}
+.pz-ficha{display:grid;grid-template-columns:120px minmax(0,1fr);gap:14px;align-items:center}
+.pz-foto{width:120px;height:150px;border-radius:14px;border:1px solid var(--line);background:radial-gradient(circle at 50% 40%,#2A2420,#0A0A0B 75%);display:grid;place-items:center;overflow:hidden;cursor:zoom-in;padding:0;position:relative}
+.pz-foto img{width:100%;height:100%;object-fit:contain}
+.pz-foto svg{width:60%;height:60%;opacity:.4}
+.pz-foto em{position:absolute;right:6px;bottom:6px;font-style:normal;font-size:.62rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;background:rgba(10,10,11,.75);color:var(--gold);border-radius:999px;padding:3px 7px}
+.zoom{position:fixed;inset:0;z-index:50;background:rgba(5,5,6,.94);display:grid;grid-template-rows:minmax(0,1fr) auto;gap:12px;padding:max(16px,env(safe-area-inset-top)) 16px max(20px,env(safe-area-inset-bottom));cursor:zoom-out}
+.zoom img{width:100%;height:100%;object-fit:contain}
+.zoom p{margin:0;text-align:center;color:var(--ink);font-family:var(--display);font-size:1.2rem}
+.zoom p small{display:block;font-family:var(--body);font-size:.8rem;color:var(--muted);margin-top:4px}
 .pz-head{font-size:.66rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);padding:0 12px}
-.pz-head span:not(:first-child),.pz-row .n{text-align:right}
+.pz-head span:nth-child(n+3),.pz-row .n{text-align:right}
 .pz-rows{display:grid;gap:6px}
 .pz-row{width:100%;text-align:left;border:1px solid var(--line);background:var(--panel2);border-radius:12px;padding:10px 12px;cursor:pointer;color:var(--ink)}
 .pz-row[aria-current="true"]{border-color:var(--gold)}
@@ -202,9 +216,9 @@ body.v-precios .form, body.v-precios .prev{display:none}
 @media (max-width:900px){ .pz{grid-template-columns:1fr} .pz-calc{position:static} }
 @media (max-width:560px){
   .pz-head{display:none}
-  .pz-row{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"nm g" "d d"}
-  .pz-row .nm{grid-area:nm} .pz-row .g{grid-area:g}
-  .pz-row .d{grid-area:d;display:flex;gap:14px;justify-content:space-between;font-size:.8rem;color:var(--muted)}
+  .pz-row{grid-template-columns:44px minmax(0,1fr) auto;grid-template-areas:"th nm g" "th d d"}
+  .pz-row .pz-th{grid-area:th;align-self:start} .pz-row .nm{grid-area:nm} .pz-row .g{grid-area:g}
+  .pz-row .d{grid-area:d;display:flex;flex-wrap:wrap;gap:2px 12px;font-size:.78rem;color:var(--muted);min-width:0}
   .pz-row .d .n{font-size:.8rem} .pz-row .d > span{white-space:nowrap}
   .pz-row > .n{display:none}
 }
@@ -221,6 +235,7 @@ body.v-precios .form, body.v-precios .prev{display:none}
     <button type="button" role="tab" data-v="precios" aria-selected="false">Precios y lives</button>
   </nav>
 
+  <div class="zoom" id="pzZoom" hidden role="dialog" aria-label="Foto del perfume"><img id="pzZoomImg" alt=""><p id="pzZoomTxt"></p></div>
   <section class="pz" id="vPrecios" hidden>
     <div class="pz-card pz-calc">
       <h2>¿Me conviene el precio del live?</h2>
@@ -264,7 +279,7 @@ body.v-precios .form, body.v-precios .prev{display:none}
         <select id="pzOrden" aria-label="Ordenar"><option value="az">A–Z</option><option value="gan">Mayor ganancia</option><option value="costo">Menor costo</option><option value="venta">Mayor precio</option></select>
       </div>
       <p class="hint" id="pzInfo">Cargando tus precios…</p>
-      <div class="pz-head"><span>Perfume</span><span>Amora</span><span>Vendes</span><span>Gana</span><span>Máx. live</span></div>
+      <div class="pz-head"><span></span><span>Perfume</span><span>Amora</span><span>Vendes</span><span>Gana</span><span>Máx. live</span></div>
       <div class="pz-rows" id="pzRows"></div>
     </div>
   </section>
@@ -879,6 +894,9 @@ const pzVenta=p=>p.publicado||p.precio||0;
 const pzGan=p=>p.costo&&pzVenta(p)?pzVenta(p)/p.costo-1:NaN;
 const pzMax=p=>pzVenta(p)?Math.floor(pzVenta(p)/(1+pzCfg().gananciaMinima)):0;     // lo más que puedes pagar y aún ganar tu mínimo
 const pzTope=p=>p.costo&&!p.agotado?Math.min(p.costo,pzMax(p)):pzMax(p);             // lo más que te conviene pagar en un live
+const pzFotoUrl=p=>!p||!p.foto?"":/^https?:/i.test(p.foto)?p.foto:"https://perfumes-puebla.netlify.app/"+String(p.foto).replace(/^\.?\//,"");
+const pzLogo=()=>LOGO.replace('<svg ','<svg width="100%" height="100%" ');
+const pzTh=p=>{ const u=pzFotoUrl(p); return `<span class="pz-th">${u?`<img src="${esc(u)}" alt="" loading="lazy" onerror="this.replaceWith(document.createRange().createContextualFragment(pzLogo()))">`:pzLogo()}</span>`; };
 const pzSub=p=>[p.marca,p.concentracion,p.ml?p.ml+" ml":""].filter(Boolean).join(" · ")||p.perfume;
 function pzHace(iso){ if(!iso) return ""; const d=new Date(iso), m=Math.round((Date.now()-d)/60000);
   return m<2?"hace un momento":m<60?`hace ${m} min`:m<1440?`hace ${Math.round(m/60)} h`:`el ${d.getDate()} ${MES3[d.getMonth()]}`; }
@@ -924,7 +942,7 @@ function pzPintar(){
   const l=pzLista(), cfg=pzCfg(), gm=cfg.gananciaMinima;
   $("#pzRows").innerHTML=l.map(p=>{ const g=pzGan(p);
     return `<button type="button" class="pz-row" data-id="${esc(p.id||p.perfume)}" aria-current="${PZ.sel===p}">
-      <span class="nm"><b>${esc(p.perfume)}${p.agotado?'<span class="pz-ago">Agotado</span>':""}</b><small>${esc(pzSub(p))}</small></span>
+      ${pzTh(p)}<span class="nm"><b>${esc(p.perfume)}${p.agotado?'<span class="pz-ago">Agotado</span>':""}</b><small>${esc(pzSub(p))}</small></span>
       <span class="n">${pzM(p.costo)}</span><span class="n">${pzM(pzVenta(p))}</span>
       <span class="g${isFinite(g)&&g<gm-0.005?" bajo":""}">${pzP(g)}</span><span class="n mx">${pzM(pzTope(p))}</span>
       <span class="d"><span>Amora <span class="n">${pzM(p.costo)}</span></span><span>Vendes <span class="n">${pzM(pzVenta(p))}</span></span><span>Máx. live <span class="n mx">${pzM(pzTope(p))}</span></span></span>
@@ -948,13 +966,17 @@ $("#pzQ").addEventListener("input",()=>{
   const q=norm($("#pzQ").value).trim(), box=$("#pzSug");
   if(!q||!PZ.d){ box.hidden=true; return; }
   const ws=q.split(/\s+/), r=PZ.d.perfumes.filter(p=>{ const t=norm(p.perfume+" "+p.marca+" "+p.nombre); return ws.every(w=>t.includes(w)); }).slice(0,8);
-  box.innerHTML=r.map(p=>`<button type="button" data-id="${esc(p.id||p.perfume)}"><span>${esc(p.perfume)}</span><small>Amora ${pzM(p.costo)} · vendes ${pzM(pzVenta(p))}${p.agotado?" · agotado":""}</small></button>`).join("")||`<p class="hint" style="padding:8px 10px">No está en tu lista. Usa «No está en mi lista».</p>`;
+  box.innerHTML=r.map(p=>`<button type="button" data-id="${esc(p.id||p.perfume)}">${pzTh(p)}<span>${esc(p.perfume)}</span><small>Amora ${pzM(p.costo)} · vendes ${pzM(pzVenta(p))}${p.agotado?" · agotado":""}</small></button>`).join("")||`<p class="hint" style="padding:8px 10px">No está en tu lista. Usa «No está en mi lista».</p>`;
   box.hidden=false;
 });
 $("#pzSug").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; const p=PZ.d.perfumes.find(x=>(x.id||x.perfume)===b.dataset.id); if(p){ pzElegir(p); $("#pzLive").focus(); } });
 $("#pzQ").addEventListener("focus",()=>{ if($("#pzQ").value&&PZ.sel&&$("#pzQ").value===PZ.sel.perfume) $("#pzQ").select(); });
 document.addEventListener("click",e=>{ if(!e.target.closest(".pz-busca")) $("#pzSug").hidden=true; });
 
+$("#pzSel").addEventListener("click",e=>{ if(!e.target.closest("#pzFoto")||!PZ.sel) return; const u=pzFotoUrl(PZ.sel); if(!u) return;
+  $("#pzZoomImg").src=u; $("#pzZoomImg").alt="Foto de "+PZ.sel.perfume; $("#pzZoomTxt").innerHTML=`${esc(PZ.sel.perfume)}<small>Compárala con el frasco y la caja del live: forma, tapa, color y letras. Toca para cerrar.</small>`; $("#pzZoom").hidden=false; });
+$("#pzZoom").onclick=()=>{ $("#pzZoom").hidden=true; };
+addEventListener("keydown",e=>{ if(e.key==="Escape") $("#pzZoom").hidden=true; });
 function pzModo(m){ PZ.modo=m; document.querySelectorAll("#vPrecios .seg button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.m===m));
   $("#pzModoLista").hidden=m!=="lista"; $("#pzModoOtro").hidden=m!=="otro"; pzCalc(); }
 document.querySelectorAll("#vPrecios .seg button").forEach(b=>b.onclick=()=>pzModo(b.dataset.m));
@@ -990,7 +1012,9 @@ function pzCalc(){
   const p=PZ.sel;
   if(!p){ $("#pzSel").innerHTML=""; ver.innerHTML=`<p class="hint">${PZ.d?"Busca el perfume del live o tócalo en la lista.":"Cuando carguen tus precios, busca el perfume del live."}</p>`; return; }
   const venta=pzVenta(p), g=pzGan(p), tope=pzTope(p), promo=p.publicado&&p.precio&&p.publicado<p.precio;
-  $("#pzSel").innerHTML=`<div class="pz-sel"><b>${esc(p.perfume)}</b><span>${esc(pzSub(p))} · ${p.agotado?'<span style="color:#F0AFA6">agotado en Amora</span>':"disponible en Amora"}${p.actualizado?" · precio revisado "+pzHace(p.actualizado):""}</span></div>
+  const fu=pzFotoUrl(p);
+  $("#pzSel").innerHTML=`<div class="pz-ficha"><button type="button" class="pz-foto" id="pzFoto" aria-label="Ver foto en grande"${fu?"":" disabled"}>${fu?`<img src="${esc(fu)}" alt="Foto de ${esc(p.perfume)}" onerror="this.parentNode.innerHTML=pzLogo()+'<em>Sin foto</em>'"><em>Ampliar</em>`:pzLogo()+"<em>Sin foto</em>"}</button>
+    <div class="pz-sel"><b>${esc(p.perfume)}</b><span>${esc(pzSub(p))} · ${p.agotado?'<span style="color:#F0AFA6">agotado en Amora</span>':"disponible en Amora"}${p.actualizado?" · precio revisado "+pzHace(p.actualizado):""}</span></div></div>
     <div class="pz-st" style="margin-top:12px">
       <div><small>Te cuesta en Amora</small><b>${pzM(p.costo)}</b><i>${p.habitual&&p.costo&&p.habitual>p.costo?"habitual "+pzM(p.habitual):p.estado&&/magna/i.test(p.estado)?"precio de Magna":"&nbsp;"}</i></div>
       <div><small>Lo vendes en</small><b>${pzM(venta)}</b><i>${promo?"con promoción (normal "+pzM(p.precio)+")":p.referencia?"tienda "+pzM(p.referencia):"&nbsp;"}</i></div>
