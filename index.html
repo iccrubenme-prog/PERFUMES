@@ -202,6 +202,8 @@ body.v-precios .form, body.v-precios .prev{display:none}
 .zoom img{width:100%;height:100%;object-fit:contain}
 .zoom p{margin:0;text-align:center;color:var(--ink);font-family:var(--display);font-size:1.2rem}
 .zoom p small{display:block;font-family:var(--body);font-size:.8rem;color:var(--muted);margin-top:4px}
+.pz-st .ok b{color:#9ED8B4} .pz-st .bajo b{color:#F0AFA6}
+.pz-st .vacio b{color:var(--muted);font-size:1rem;font-weight:600}
 .pz-head{font-size:.66rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);padding:0 12px}
 .pz-head span:nth-child(n+3),.pz-row .n{text-align:right}
 .pz-rows{display:grid;gap:6px}
@@ -894,11 +896,10 @@ const pzCfg=()=>Object.assign({descuentoObjetivo:.3,descuentoMinimo:.2,gananciaM
 const pzVenta=p=>p.publicado||p.precio||0;
 const pzGan=p=>p.costo&&pzVenta(p)?pzVenta(p)/p.costo-1:NaN;
 const pzMax=p=>pzVenta(p)?Math.floor(pzVenta(p)/(1+pzCfg().gananciaMinima)):0;     // lo más que puedes pagar y aún ganar tu mínimo
-/* De dónde sale el costo (igual que tu hoja Perfumes):
-   Estado Amora "Disponible" → está en Amora · si dice Magna o hay liga en "URL Magna" → precio de Magna · si no, no está disponible. */
+/* De dónde sale el costo (hoja Perfumes): Estado Amora "Disponible" → Amora (o Magna si lo dice) ·
+   si no, con liga en "URL Magna" → precio de Magna · si no hay ninguna, no está disponible. */
 function pzFuente(p){
   const e=String(p.estado||"").trim(), url=String(p.urlMagna||"").trim();
-  if(/^agotado/i.test(e)) return "no";
   if(/^disponible/i.test(e)) return /magna/i.test(e)?"magna":"amora";
   return url?"magna":"no";
 }
@@ -1023,23 +1024,28 @@ function pzCalc(){
   const p=PZ.sel;
   if(!p){ $("#pzSel").innerHTML=""; ver.innerHTML=`<p class="hint">${PZ.d?"Busca el perfume del live o tócalo en la lista.":"Cuando carguen tus precios, busca el perfume del live."}</p>`; return; }
   const venta=pzVenta(p), g=pzGan(p), tope=pzTope(p), promo=p.publicado&&p.precio&&p.publicado<p.precio;
-  const fu=pzFotoUrl(p);
+  const disp=pzDisp(p), prov=pzProv(p), fu=pzFotoUrl(p);
+  // lo que ganarías comprándolo en el live (con envío) y tu ganancia mínima en pesos
+  const ganLive=total?venta-total:NaN, pctLive=total?ganLive/total:NaN;
+  const minPesos=total?Math.round(total*gm):venta-pzMax(p);
+  const com=$("#pzCom").checked&&total?Math.round(Math.max(0,ganLive)*cfg.comision):0;
   $("#pzSel").innerHTML=`<div class="pz-ficha"><button type="button" class="pz-foto" id="pzFoto" aria-label="Ver foto en grande"${fu?"":" disabled"}>${fu?`<img src="${esc(fu)}" alt="Foto de ${esc(p.perfume)}" onerror="this.parentNode.innerHTML=pzLogo()+'<em>Sin foto</em>'"><em>Ampliar</em>`:pzLogo()+"<em>Sin foto</em>"}</button>
     <div class="pz-sel"><b>${esc(p.perfume)}</b><span>${esc(pzSub(p))} · ${pzFuente(p)==="amora"?'<span style="color:#9ED8B4">disponible en Amora</span>':pzFuente(p)==="magna"?'<span style="color:#E6D3AA">precio de Magna</span>':'<span style="color:#F0AFA6">no disponible (ni Amora ni Magna)</span>'}${p.actualizado?" · precio revisado "+pzHace(p.actualizado):""}</span></div></div>
     <div class="pz-st" style="margin-top:12px">
-      <div><small>${pzDisp(p)?"Te cuesta en "+pzProv(p):"Último costo"}</small><b>${pzM(p.costo)}</b><i>${!pzDisp(p)?"hoy no lo puedes pedir":p.habitual&&p.costo&&p.habitual>p.costo?"habitual "+pzM(p.habitual):"&nbsp;"}</i></div>
+      <div><small>${disp?"Te cuesta en "+prov:"Último costo"}</small><b>${pzM(p.costo)}</b><i>${!disp?"hoy no lo puedes pedir":p.habitual&&p.costo&&p.habitual>p.costo?"habitual "+pzM(p.habitual):"&nbsp;"}</i></div>
       <div><small>Lo vendes en</small><b>${pzM(venta)}</b><i>${promo?"con promoción (normal "+pzM(p.precio)+")":p.referencia?"tienda "+pzM(p.referencia):"&nbsp;"}</i></div>
-      <div><small>${pzDisp(p)?"Ganas comprando en "+pzProv(p):"Ganancia con último costo"}</small><b>${p.costo?pzM(venta-p.costo):"—"}</b><i>${pzP(g)} sobre tu costo</i></div>
-      <div><small>Ganancia mínima</small><b>${pzP(gm)}</b><i>pagando hasta ${pzM(pzMax(p))}</i></div>
-      <div class="max"><small>Máximo a pagar en el live</small><b>${pzM(tope)}</b><i>${p.costo&&pzDisp(p)?(tope<p.costo?`Así ganas tu ${pzP(gm)}. Con tu precio actual, ${pzProv(p)} te deja menos de eso.`:`Más arriba te sale mejor comprarlo en ${pzProv(p)}.`):`Ni Amora ni Magna lo tienen: hasta aquí todavía ganas tu ${pzP(gm)}.`} Incluye el envío.</i></div>
+      <div><small>${disp?"Ganas comprando en "+prov:"Ganancia con último costo"}</small><b>${p.costo?pzM(venta-p.costo):"—"}</b><i>${pzP(g)} sobre tu costo</i></div>
+      <div class="${!total?"vacio":pctLive>=gm-0.005?"ok":"bajo"}"><small>Ganas comprando en el live</small><b>${total?pzM(ganLive):"Escribe el precio"}</b><i>${total?`${pzP(pctLive)} sobre lo que pagas${com?` · ${pzM(ganLive-com)} con comisión`:""}`:"abajo, en «Precio en el live»"}</i></div>
+      <div class="max" style="border-color:var(--line);background:var(--panel2)"><small>Tu ganancia mínima (${pzP(gm)})</small><b style="color:var(--ink);font-size:1.25rem">${pzM(minPesos)}</b><i>${total?`${pzP(gm)} de lo que pagarías en el live (${pzM(total)}). ${ganLive>=minPesos?`Con este precio ganas ${pzM(ganLive-minPesos)} más que tu mínimo.`:`Te faltarían ${pzM(minPesos-ganLive)} para llegar a tu mínimo.`}`:`Lo que ganas si pagas el máximo de ${pzM(pzMax(p))}.`}</i></div>
+      <div class="max"><small>Máximo a pagar en el live</small><b>${pzM(tope)}</b><i>${p.costo&&disp?(tope<p.costo?`Así ganas tu ${pzP(gm)}. Con tu precio actual, ${prov} te deja menos de eso.`:`Más arriba te sale mejor comprarlo en ${prov}.`):`Ni Amora ni Magna lo tienen: hasta aquí todavía ganas tu ${pzP(gm)}.`} Incluye el envío.</i></div>
     </div>`;
   if(!total){ ver.innerHTML=""; return; }
-  const pct=(venta-total)/total;
+  const pct=pctLive;
   if(!venta){ ver.innerHTML=pzVeredicto("igual","Sin precio de venta",["Este perfume no tiene «Tu precio» en tu hoja; revísalo."]); return; }
-  if(pct<gm) ver.innerHTML=pzVeredicto("no",venta<=total?"Perderías dinero":"No te conviene",[...pzLineasGanancia(venta,total),`Tu mínimo es ${pzP(gm)}: págalo en ${pzM(pzMax(p))} o menos (con envío).`]);
-  else if(p.costo&&pzDisp(p)&&total>p.costo*1.02) ver.innerHTML=pzVeredicto("no","No te conviene",[`Está ${pzM(total-p.costo)} más caro que en ${pzProv(p)} (${pzM(p.costo)}).`,`Mejor pídelo a ${pzProv(p)}.`]);
-  else if(p.costo&&pzDisp(p)&&total>=p.costo*0.98) ver.innerHTML=pzVeredicto("igual","Casi igual que en "+pzProv(p),[`La diferencia es de ${pzM(Math.abs(p.costo-total))}. Solo conviene si quieres tenerlo ya en tu inventario.`,...pzLineasGanancia(venta,total)]);
-  else ver.innerHTML=pzVeredicto("si","Te conviene",[p.costo&&pzDisp(p)?`Te ahorras <strong>${pzM(p.costo-total)}</strong> contra ${pzProv(p)} (${pzP(1-total/p.costo)} menos).`:"Ni Amora ni Magna lo tienen y con este precio sí ganas tu mínimo: es buena oportunidad para tenerlo.",...pzLineasGanancia(venta,total)]);
+  if(pct<gm-0.005) ver.innerHTML=pzVeredicto("no",venta<=total?"Perderías dinero":"No te conviene",[...pzLineasGanancia(venta,total),`Tu mínimo es ${pzP(gm)} (${pzM(minPesos)}): págalo en ${pzM(pzMax(p))} o menos (con envío).`]);
+  else if(p.costo&&disp&&total>p.costo*1.02) ver.innerHTML=pzVeredicto("no","No te conviene",[`Está ${pzM(total-p.costo)} más caro que en ${prov} (${pzM(p.costo)}).`,`Comprándolo en el live ganarías ${pzM(ganLive)} (${pzP(pctLive)}); en ${prov}, ${pzM(venta-p.costo)} (${pzP(g)}).`,`Mejor pídelo a ${prov}.`]);
+  else if(p.costo&&disp&&total>=p.costo*0.98) ver.innerHTML=pzVeredicto("igual","Casi igual que en "+prov,[`La diferencia es de ${pzM(Math.abs(p.costo-total))}. Solo conviene si quieres tenerlo ya en tu inventario.`,...pzLineasGanancia(venta,total)]);
+  else ver.innerHTML=pzVeredicto("si","Te conviene",[p.costo&&disp?`Te ahorras <strong>${pzM(p.costo-total)}</strong> contra ${prov} (${pzP(1-total/p.costo)} menos).`:"Ni Amora ni Magna lo tienen y con este precio sí ganas tu mínimo: es buena oportunidad para tenerlo.",...pzLineasGanancia(venta,total)]);
 }
 { const v=new URLSearchParams(location.search).get("vista"); if(v==="precios"||v==="tarjetas") vista(v); else if(lsGet("ea_vista")==="precios") vista("precios"); }
 /* ---------- App instalable (PWA) ---------- */
