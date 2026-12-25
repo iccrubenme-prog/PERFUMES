@@ -941,13 +941,15 @@ const pzCfg=()=>Object.assign({descuentoObjetivo:.3,descuentoMinimo:.2,gananciaM
 const pzVenta=p=>p.publicado||p.precio||0;
 const pzGan=p=>p.costo&&pzVenta(p)?pzVenta(p)/p.costo-1:NaN;
 const pzMax=p=>pzVenta(p)?Math.floor(pzVenta(p)/(1+pzCfg().gananciaMinima)):0;     // lo más que puedes pagar y aún ganar tu mínimo
-/* De dónde sale el costo (hoja Perfumes): Estado Amora "Disponible" → Amora (o Magna si lo dice) ·
-   si no, con liga en "URL Magna" → precio de Magna · si no hay ninguna, no está disponible. */
+/* Disponibilidad: igual que tu página de venta. Si Estado Amora empieza con "Agotado" o "Error", NO está disponible
+   (aunque tenga liga de Magna o Imperio). Si no, está disponible y el costo es de la fuente que dice el estado. */
 function pzFuente(p){
-  const e=String(p.estado||"").trim(), url=String(p.urlMagna||"").trim(), urlI=String(p.urlImperio||"").trim();
-  if(/^disponible/i.test(e)) return /imperio/i.test(e)?"imperio":/magna/i.test(e)?"magna":"amora";
-  return url?"magna":urlI?"imperio":"no";
+  const e=String(p.estado||"").trim();
+  if(/^(agotado|error)/i.test(e)) return "no";
+  return /imperio/i.test(e)?"imperio":/magna/i.test(e)?"magna":"amora";
 }
+// De dónde es el último costo de uno no disponible (solo informativo)
+const pzUltima=p=>{ const e=String(p.estado||""); return /imperio/i.test(e)?"Imperio":/magna/i.test(e)?"Magna":/^error/i.test(e)?"":"Amora"; };
 const pzProv=p=>({amora:"Amora",magna:"Magna",imperio:"Imperio"})[pzFuente(p)]||"";
 const pzDisp=p=>pzFuente(p)!=="no";
 const pzTope=p=>p.costo&&pzDisp(p)?Math.min(p.costo,pzMax(p)):pzMax(p);             // lo más que te conviene pagar en un live
@@ -1079,7 +1081,7 @@ function pzCalc(){
   $("#pzSel").innerHTML=`<div class="pz-ficha"><button type="button" class="pz-foto" id="pzFoto" aria-label="Ver foto en grande"${fu?"":" disabled"}>${fu?`<img src="${esc(fu)}" alt="Foto de ${esc(p.perfume)}" onerror="this.parentNode.innerHTML=pzLogo()+'<em>Sin foto</em>'"><em>Ampliar</em>`:pzLogo()+"<em>Sin foto</em>"}</button>
     <div class="pz-sel"><b>${esc(p.perfume)}</b><span>${esc(pzSub(p))} · ${pzFuente(p)==="amora"?'<span style="color:#9ED8B4">disponible en Amora</span>':pzFuente(p)==="magna"?'<span style="color:#E6D3AA">precio de Magna</span>':pzFuente(p)==="imperio"?'<span style="color:#E6D3AA">precio de Imperio de Fragancias</span>':'<span style="color:#F0AFA6">no disponible (ni Amora, ni Magna, ni Imperio)</span>'}${p.actualizado?" · precio revisado "+pzHace(p.actualizado):""}</span></div></div>
     <div class="pz-st" style="margin-top:12px">
-      <div><small>${disp?"Te cuesta en "+prov:"Último costo"}</small><b>${pzM(p.costo)}</b><i>${!disp?"hoy no lo puedes pedir":p.habitual&&p.costo&&p.habitual>p.costo?"habitual "+pzM(p.habitual):"&nbsp;"}</i></div>
+      <div><small>${disp?"Te cuesta en "+prov:"Último costo"}</small><b>${pzM(p.costo)}</b><i>${!disp?(pzUltima(p)?"de "+pzUltima(p)+", ":"")+"hoy no lo puedes pedir":p.habitual&&p.costo&&p.habitual>p.costo?"habitual "+pzM(p.habitual):"&nbsp;"}</i></div>
       <div><small>Lo vendes en</small><b>${pzM(venta)}</b><i>${promo?"con promoción (normal "+pzM(p.precio)+")":p.referencia?"tienda "+pzM(p.referencia):"&nbsp;"}</i></div>
       <div><small>${disp?"Ganas comprando en "+prov:"Ganancia con último costo"}</small><b>${p.costo?pzM(venta-p.costo):"—"}</b><i>${pzP(g)} sobre tu costo</i></div>
       <div class="${!total?"vacio":pctLive>=gm-0.005?"ok":"bajo"}"><small>Ganas comprando en el live</small><b>${total?pzM(ganLive):"Escribe el precio"}</b><i>${total?`${pzP(pctLive)} sobre lo que pagas${com?` · ${pzM(ganLive-com)} con comisión`:""}`:"abajo, en «Precio en el live»"}</i></div>
