@@ -321,6 +321,7 @@ body.v-precios .form, body.v-precios .prev, body.v-carritos .form, body.v-carrit
           <button type="button" data-f="todos" aria-pressed="true">Todos</button>
           <button type="button" data-f="amora" aria-pressed="false">En Amora</button>
           <button type="button" data-f="magna" aria-pressed="false">Precio de Magna</button>
+          <button type="button" data-f="imperio" aria-pressed="false">Precio de Imperio</button>
           <button type="button" data-f="no" aria-pressed="false">No disponibles</button>
         </div>
         <select id="pzOrden" aria-label="Ordenar"><option value="az">A–Z</option><option value="gan">Mayor ganancia</option><option value="costo">Menor costo</option><option value="venta">Mayor precio</option></select>
@@ -943,11 +944,11 @@ const pzMax=p=>pzVenta(p)?Math.floor(pzVenta(p)/(1+pzCfg().gananciaMinima)):0;  
 /* De dónde sale el costo (hoja Perfumes): Estado Amora "Disponible" → Amora (o Magna si lo dice) ·
    si no, con liga en "URL Magna" → precio de Magna · si no hay ninguna, no está disponible. */
 function pzFuente(p){
-  const e=String(p.estado||"").trim(), url=String(p.urlMagna||"").trim();
-  if(/^disponible/i.test(e)) return /magna/i.test(e)?"magna":"amora";
-  return url?"magna":"no";
+  const e=String(p.estado||"").trim(), url=String(p.urlMagna||"").trim(), urlI=String(p.urlImperio||"").trim();
+  if(/^disponible/i.test(e)) return /imperio/i.test(e)?"imperio":/magna/i.test(e)?"magna":"amora";
+  return url?"magna":urlI?"imperio":"no";
 }
-const pzProv=p=>({amora:"Amora",magna:"Magna"})[pzFuente(p)]||"";
+const pzProv=p=>({amora:"Amora",magna:"Magna",imperio:"Imperio"})[pzFuente(p)]||"";
 const pzDisp=p=>pzFuente(p)!=="no";
 const pzTope=p=>p.costo&&pzDisp(p)?Math.min(p.costo,pzMax(p)):pzMax(p);             // lo más que te conviene pagar en un live
 const pzFotoUrl=p=>!p||!p.foto?"":/^https?:/i.test(p.foto)?p.foto:"https://perfumes-puebla.netlify.app/"+String(p.foto).replace(/^\.?\//,"");
@@ -1000,13 +1001,13 @@ function pzPintar(){
   const l=pzLista(), cfg=pzCfg(), gm=cfg.gananciaMinima;
   $("#pzRows").innerHTML=l.map(p=>{ const g=pzGan(p);
     return `<button type="button" class="pz-row" data-id="${esc(p.id||p.perfume)}" aria-current="${PZ.sel===p}">
-      ${pzTh(p)}<span class="nm"><b>${esc(p.perfume)}</b><small>${pzFuente(p)==="magna"?'<span class="pz-ago mg">Magna</span> · ':pzFuente(p)==="no"?'<span class="pz-ago">No disponible</span> · ':'<span class="pz-ago am">Amora</span> · '}${esc(pzSub(p))}</small></span>
+      ${pzTh(p)}<span class="nm"><b>${esc(p.perfume)}</b><small>${pzFuente(p)==="magna"?'<span class="pz-ago mg">Magna</span> · ':pzFuente(p)==="imperio"?'<span class="pz-ago mg">Imperio</span> · ':pzFuente(p)==="no"?'<span class="pz-ago">No disponible</span> · ':'<span class="pz-ago am">Amora</span> · '}${esc(pzSub(p))}</small></span>
       <span class="n">${pzM(p.costo)}</span><span class="n">${pzM(pzVenta(p))}</span>
       <span class="g${isFinite(g)&&g<gm-0.005?" bajo":""}">${pzP(g)}</span><span class="n mx">${pzM(pzTope(p))}</span>
       <span class="d"><span>${pzProv(p)||"Costo"} <span class="n">${pzM(p.costo)}</span></span><span>Vendes <span class="n">${pzM(pzVenta(p))}</span></span><span>Máx. live <span class="n mx">${pzM(pzTope(p))}</span></span></span>
     </button>`; }).join("") || `<p class="hint">${PZ.d?"Ningún perfume coincide con el filtro.":""}</p>`;
   if(PZ.d){ const L=PZ.d.perfumes, n=L.length, cu=f=>L.filter(p=>pzFuente(p)===f).length;
-    $("#pzInfo").textContent=`${n} perfumes · ${cu("amora")} en Amora · ${cu("magna")} con precio de Magna · ${cu("no")} no disponibles · actualizado ${pzHace(PZ.d.generado)}${PZ.d.promo&&PZ.d.promo.gananciaMax?` · promoción vigente${PZ.d.promo.etiqueta?" ("+PZ.d.promo.etiqueta+")":""}: «Vendes» ya trae el precio con promoción`:""}.`; }
+    $("#pzInfo").textContent=`${n} perfumes · ${cu("amora")} en Amora · ${cu("magna")} con precio de Magna · ${cu("imperio")} de Imperio · ${cu("no")} no disponibles · actualizado ${pzHace(PZ.d.generado)}${PZ.d.promo&&PZ.d.promo.gananciaMax?` · promoción vigente${PZ.d.promo.etiqueta?" ("+PZ.d.promo.etiqueta+")":""}: «Vendes» ya trae el precio con promoción`:""}.`; }
   pzCalc();
 }
 $("#pzRows").addEventListener("click",e=>{ const b=e.target.closest(".pz-row"); if(!b) return;
@@ -1076,14 +1077,14 @@ function pzCalc(){
   const minPesos=total?Math.round(total*gm):venta-pzMax(p);
   const com=$("#pzCom").checked&&total?Math.round(Math.max(0,ganLive)*cfg.comision):0;
   $("#pzSel").innerHTML=`<div class="pz-ficha"><button type="button" class="pz-foto" id="pzFoto" aria-label="Ver foto en grande"${fu?"":" disabled"}>${fu?`<img src="${esc(fu)}" alt="Foto de ${esc(p.perfume)}" onerror="this.parentNode.innerHTML=pzLogo()+'<em>Sin foto</em>'"><em>Ampliar</em>`:pzLogo()+"<em>Sin foto</em>"}</button>
-    <div class="pz-sel"><b>${esc(p.perfume)}</b><span>${esc(pzSub(p))} · ${pzFuente(p)==="amora"?'<span style="color:#9ED8B4">disponible en Amora</span>':pzFuente(p)==="magna"?'<span style="color:#E6D3AA">precio de Magna</span>':'<span style="color:#F0AFA6">no disponible (ni Amora ni Magna)</span>'}${p.actualizado?" · precio revisado "+pzHace(p.actualizado):""}</span></div></div>
+    <div class="pz-sel"><b>${esc(p.perfume)}</b><span>${esc(pzSub(p))} · ${pzFuente(p)==="amora"?'<span style="color:#9ED8B4">disponible en Amora</span>':pzFuente(p)==="magna"?'<span style="color:#E6D3AA">precio de Magna</span>':pzFuente(p)==="imperio"?'<span style="color:#E6D3AA">precio de Imperio de Fragancias</span>':'<span style="color:#F0AFA6">no disponible (ni Amora, ni Magna, ni Imperio)</span>'}${p.actualizado?" · precio revisado "+pzHace(p.actualizado):""}</span></div></div>
     <div class="pz-st" style="margin-top:12px">
       <div><small>${disp?"Te cuesta en "+prov:"Último costo"}</small><b>${pzM(p.costo)}</b><i>${!disp?"hoy no lo puedes pedir":p.habitual&&p.costo&&p.habitual>p.costo?"habitual "+pzM(p.habitual):"&nbsp;"}</i></div>
       <div><small>Lo vendes en</small><b>${pzM(venta)}</b><i>${promo?"con promoción (normal "+pzM(p.precio)+")":p.referencia?"tienda "+pzM(p.referencia):"&nbsp;"}</i></div>
       <div><small>${disp?"Ganas comprando en "+prov:"Ganancia con último costo"}</small><b>${p.costo?pzM(venta-p.costo):"—"}</b><i>${pzP(g)} sobre tu costo</i></div>
       <div class="${!total?"vacio":pctLive>=gm-0.005?"ok":"bajo"}"><small>Ganas comprando en el live</small><b>${total?pzM(ganLive):"Escribe el precio"}</b><i>${total?`${pzP(pctLive)} sobre lo que pagas${com?` · ${pzM(ganLive-com)} con comisión`:""}`:"abajo, en «Precio en el live»"}</i></div>
       <div class="max" style="border-color:var(--line);background:var(--panel2)"><small>Tu ganancia mínima (${pzP(gm)})</small><b style="color:var(--ink);font-size:1.25rem">${pzM(minPesos)}</b><i>${total?`${pzP(gm)} de lo que pagarías en el live (${pzM(total)}). ${ganLive>=minPesos?`Con este precio ganas ${pzM(ganLive-minPesos)} más que tu mínimo.`:`Te faltarían ${pzM(minPesos-ganLive)} para llegar a tu mínimo.`}`:`Lo que ganas si pagas el máximo de ${pzM(pzMax(p))}.`}</i></div>
-      <div class="max"><small>Máximo a pagar en el live</small><b>${pzM(tope)}</b><i>${p.costo&&disp?(tope<p.costo?`Así ganas tu ${pzP(gm)}. Con tu precio actual, ${prov} te deja menos de eso.`:`Más arriba te sale mejor comprarlo en ${prov}.`):`Ni Amora ni Magna lo tienen: hasta aquí todavía ganas tu ${pzP(gm)}.`} Incluye el envío.</i></div>
+      <div class="max"><small>Máximo a pagar en el live</small><b>${pzM(tope)}</b><i>${p.costo&&disp?(tope<p.costo?`Así ganas tu ${pzP(gm)}. Con tu precio actual, ${prov} te deja menos de eso.`:`Más arriba te sale mejor comprarlo en ${prov}.`):`Ni Amora, ni Magna, ni Imperio lo tienen: hasta aquí todavía ganas tu ${pzP(gm)}.`} Incluye el envío.</i></div>
     </div>`;
   if(!total){ ver.innerHTML=""; return; }
   const pct=pctLive;
@@ -1091,7 +1092,7 @@ function pzCalc(){
   if(pct<gm-0.005) ver.innerHTML=pzVeredicto("no",venta<=total?"Perderías dinero":"No te conviene",[...pzLineasGanancia(venta,total),`Tu mínimo es ${pzP(gm)} (${pzM(minPesos)}): págalo en ${pzM(pzMax(p))} o menos (con envío).`]);
   else if(p.costo&&disp&&total>p.costo*1.02) ver.innerHTML=pzVeredicto("no","No te conviene",[`Está ${pzM(total-p.costo)} más caro que en ${prov} (${pzM(p.costo)}).`,`Comprándolo en el live ganarías ${pzM(ganLive)} (${pzP(pctLive)}); en ${prov}, ${pzM(venta-p.costo)} (${pzP(g)}).`,`Mejor pídelo a ${prov}.`]);
   else if(p.costo&&disp&&total>=p.costo*0.98) ver.innerHTML=pzVeredicto("igual","Casi igual que en "+prov,[`La diferencia es de ${pzM(Math.abs(p.costo-total))}. Solo conviene si quieres tenerlo ya en tu inventario.`,...pzLineasGanancia(venta,total)]);
-  else ver.innerHTML=pzVeredicto("si","Te conviene",[p.costo&&disp?`Te ahorras <strong>${pzM(p.costo-total)}</strong> contra ${prov} (${pzP(1-total/p.costo)} menos).`:"Ni Amora ni Magna lo tienen y con este precio sí ganas tu mínimo: es buena oportunidad para tenerlo.",...pzLineasGanancia(venta,total)]);
+  else ver.innerHTML=pzVeredicto("si","Te conviene",[p.costo&&disp?`Te ahorras <strong>${pzM(p.costo-total)}</strong> contra ${prov} (${pzP(1-total/p.costo)} menos).`:"Ni Amora, ni Magna, ni Imperio lo tienen y con este precio sí ganas tu mínimo: es buena oportunidad para tenerlo.",...pzLineasGanancia(venta,total)]);
 }
 /* ================= Vista "Carritos" ================= */
 const CR={d:null,filtro:"abierto"};
