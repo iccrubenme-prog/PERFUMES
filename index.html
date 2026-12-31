@@ -178,6 +178,11 @@ body.v-pedidos .form, body.v-pedidos .prev{display:none}
 .pd-acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .pd-acts .btn{padding:11px 10px;font-size:.88rem}
 .pd-acts .btn.line{background:transparent;border:1px solid var(--gold);color:var(--gold)}
+.auto-aviso{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top,0px));transform:translate(-50%,-140%);z-index:90;background:var(--gold);color:var(--gold-ink);font-weight:700;font-size:.9rem;border-radius:999px;padding:10px 18px;box-shadow:0 14px 30px -10px rgba(0,0,0,.8);transition:transform .45s cubic-bezier(.2,.8,.2,1);max-width:calc(100vw - 32px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.auto-aviso.on{transform:translate(-50%,0)}
+.auto-vivo{display:inline-flex;align-items:center;gap:6px;font-size:.74rem;color:var(--muted)}
+.auto-vivo::before{content:"";width:7px;height:7px;border-radius:50%;background:#6FBF8E;animation:autoVivo 2s infinite}
+@keyframes autoVivo{50%{opacity:.35}}
 .pd-sec{border-top:1px solid var(--line);padding-top:12px;display:grid;gap:10px}
 .pd-sec h3{margin:0;font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
 .pd-wa{min-height:150px!important;font-size:.86rem!important;line-height:1.4}
@@ -344,6 +349,7 @@ body.v-pedidos .form, body.v-pedidos .prev{display:none}
       </div>
       <input class="pz-in" id="pdBusca" placeholder="Buscar por pedido o cliente" autocomplete="off">
       <p class="hint" id="pdInfo" style="margin:0">Cargando…</p>
+      <span class="auto-vivo">Se actualiza solo cada 20 segundos</span>
       <div class="pd-list" id="pdList"></div>
     </div>
   </section>
@@ -359,6 +365,7 @@ body.v-pedidos .form, body.v-pedidos .prev{display:none}
         <button type="button" data-c="todos" aria-pressed="false">Todos</button>
       </div>
       <p class="hint" id="crInfo" style="margin:0">Cargando…</p>
+      <span class="auto-vivo">Se actualiza solo cada 20 segundos</span>
       <div class="cr-list" id="crList"></div>
     </div>
     <div class="pz-card">
@@ -1229,20 +1236,23 @@ function crEstado(c){ // abierto (<24 h) · abandonado (abierto hace 24 h o más
   return Date.now()-new Date(c.ultima).getTime()>=DIA?"abandonado":"abierto";
 }
 const CR_TXT={abierto:"Abierto",abandonado:"Abandonado",compro:"Compró",vacio:"Lo vació"};
-function crCargar(){
-  CR.cargado=true;
-  try{ const c=JSON.parse(lsGet("ea_carritos")||"null"); if(c&&c.carritos){ CR.d=c; crPintar(); } }catch(e){}
+function crCargar(sil){
+  sil=sil===true; CR.cargado=true;
+  if(!sil) try{ const c=JSON.parse(lsGet("ea_carritos")||"null"); if(c&&c.carritos){ CR.d=c; crPintar(); } }catch(e){}
   const k=lsGet("ea_clave_tarjetas");
-  if(!k){ $("#crInfo").textContent="Guarda la clave de tu hoja (en Tarjetas o en Precios) para ver los carritos."; return; }
-  $("#crRecargar").disabled=true;
+  if(!k){ if(!sil) $("#crInfo").textContent="Guarda la clave de tu hoja (en Tarjetas o en Precios) para ver los carritos."; return; }
+  if(!sil) $("#crRecargar").disabled=true;
   fetch(`${CATALOG_URL}?carritos=1&clave=${encodeURIComponent(k)}&t=${Date.now()}`).then(r=>r.json()).then(d=>{
     if(d&&d.ok===false&&d.error==="clave"){ $("#crInfo").textContent="La clave no coincide. Vuelve a guardarla."; return; }
-    if(!d||!Array.isArray(d.carritos)){ $("#crInfo").textContent="Tu hoja todavía no comparte los carritos: en Apps Script publica la nueva versión del código."; return; }
-    CR.d=d; lsSet("ea_carritos",JSON.stringify(d)); crPintar();
-  }).catch(()=>{ $("#crInfo").textContent=CR.d?`Sin conexión: muestro lo último guardado (${pzHace(CR.d.generado)}).`:"No me pude conectar con tu hoja."; })
+    if(!d||!Array.isArray(d.carritos)){ if(!sil) $("#crInfo").textContent="Tu hoja todavía no comparte los carritos: en Apps Script publica la nueva versión del código."; return; }
+    const antes=CR.d?JSON.stringify(CR.d.carritos):"", nuevos=CR.d?d.carritos.filter(c=>!CR.d.carritos.some(x=>x.ultima===c.ultima&&x.total===c.total)).length:0;
+    CR.d=d; lsSet("ea_carritos",JSON.stringify(d));
+    if(!sil||JSON.stringify(d.carritos)!==antes){ crPintar(); if(sil&&nuevos) autoAviso(`🛒 ${nuevos===1?"Un carrito cambió":nuevos+" carritos cambiaron"} hace un momento`); }
+    else crPintar();
+  }).catch(()=>{ if(!sil) $("#crInfo").textContent=CR.d?`Sin conexión: muestro lo último guardado (${pzHace(CR.d.generado)}).`:"No me pude conectar con tu hoja."; })
     .finally(()=>{ $("#crRecargar").disabled=false; });
 }
-$("#crRecargar").onclick=crCargar;
+$("#crRecargar").onclick=()=>crCargar();
 document.querySelectorAll("#vCarritos .pz-chips button").forEach(b=>b.onclick=()=>{ CR.filtro=b.dataset.c; document.querySelectorAll("#vCarritos .pz-chips button").forEach(x=>x.setAttribute("aria-pressed",x===b)); crPintar(); });
 function crPintar(){
   if(!CR.d) return;
@@ -1293,20 +1303,32 @@ function pdPlantilla(p,est,nota){
   return M[est]||M["Por confirmar"];
 }
 const pdUrl=id=>`https://perfumes-puebla.netlify.app/#pedido=${encodeURIComponent(id)}`;
-function pdCargar(){
-  PD.cargado=true;
-  try{ const c=JSON.parse(lsGet("ea_pedidos_seg")||"null"); if(c&&c.pedidos){ PD.d=c; pdPintar(); } }catch(e){}
+function pdCargar(sil){
+  sil=sil===true; PD.cargado=true;
+  if(!sil) try{ const c=JSON.parse(lsGet("ea_pedidos_seg")||"null"); if(c&&c.pedidos){ PD.d=c; pdPintar(); } }catch(e){}
   const k=lsGet("ea_clave_tarjetas");
-  if(!k){ $("#pdInfo").textContent="Guarda la clave de tu hoja (en Tarjetas o en Precios) para ver tus pedidos."; return; }
-  $("#pdRecargar").disabled=true;
+  if(!k){ if(!sil) $("#pdInfo").textContent="Guarda la clave de tu hoja (en Tarjetas o en Precios) para ver tus pedidos."; return; }
+  if(!sil) $("#pdRecargar").disabled=true;
   fetch(`${CATALOG_URL}?pedidos=1&clave=${encodeURIComponent(k)}&t=${Date.now()}`).then(r=>r.json()).then(d=>{
     if(d&&d.ok===false&&d.error==="clave"){ $("#pdInfo").textContent="La clave no coincide. Vuelve a guardarla."; return; }
-    if(!d||!Array.isArray(d.pedidos)){ $("#pdInfo").textContent="No se pudo leer la lista de pedidos."; return; }
-    d.generado=new Date().toISOString(); PD.d=d; lsSet("ea_pedidos_seg",JSON.stringify(d)); pdPintar();
-  }).catch(()=>{ $("#pdInfo").textContent=PD.d?"Sin conexión: muestro lo último guardado.":"No me pude conectar con tu hoja."; })
+    if(!d||!Array.isArray(d.pedidos)){ if(!sil) $("#pdInfo").textContent="No se pudo leer la lista de pedidos."; return; }
+    // con un pedido abierto (capturando datos) no se redibuja para no borrar lo que escribes
+    if(sil&&PD.abierto) return;
+    const antes=PD.d?JSON.stringify(PD.d.pedidos):"", nuevos=PD.d?d.pedidos.filter(p=>!PD.d.pedidos.some(x=>x.id===p.id)):[];
+    d.generado=new Date().toISOString(); PD.d=d; lsSet("ea_pedidos_seg",JSON.stringify(d));
+    if(!sil||JSON.stringify(d.pedidos)!==antes){ pdPintar(); if(sil&&nuevos.length) autoAviso(`🛍️ Nuevo pedido ${nuevos[0].id}${nuevos[0].cliente?" · "+nuevos[0].cliente:""}`); }
+  }).catch(()=>{ if(!sil) $("#pdInfo").textContent=PD.d?"Sin conexión: muestro lo último guardado.":"No me pude conectar con tu hoja."; })
     .finally(()=>{ $("#pdRecargar").disabled=false; });
 }
-$("#pdRecargar").onclick=pdCargar;
+$("#pdRecargar").onclick=()=>pdCargar();
+/* Actualización automática: cada 20 s la pestaña que estás viendo (Carritos o Pedidos), y al volver a la app */
+function autoAviso(t){ let a=$("#autoAviso"); if(!a){ a=document.createElement("div"); a.id="autoAviso"; a.className="auto-aviso"; a.setAttribute("role","status"); document.body.appendChild(a); }
+  a.textContent=t; a.classList.add("on"); try{ navigator.vibrate&&navigator.vibrate(60); }catch(e){} clearTimeout(a._t); a._t=setTimeout(()=>a.classList.remove("on"),4500); }
+function autoRefrescar(){ if(document.hidden) return; const v=lsGet("ea_vista");
+  if(v==="carritos"&&!$("#vCarritos").hidden) crCargar(true);
+  else if(v==="pedidos"&&!$("#vPedidos").hidden) pdCargar(true); }
+setInterval(autoRefrescar,20000);
+document.addEventListener("visibilitychange",()=>{ if(!document.hidden) autoRefrescar(); });
 function pdGanancias(){ const p=PD.d&&PD.d.pedidos.find(x=>x.id===PD.abierto); if(!p) return;
   document.querySelectorAll(".pd-it").forEach(el=>{ const i=p.items[+el.dataset.k], v=c=>el.querySelector(`[data-c="${c}"]`);
     const cr=Number(String(v("costoReal").value).replace(/[$,\s]/g,""))||i.costoEst||0, pct=v("comision").checked?(Number(v("pct").value)||0):0;
