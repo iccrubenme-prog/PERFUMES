@@ -1287,6 +1287,19 @@ const pdCls=e=>"s-"+String(e||"").toLowerCase().normalize("NFD").replace(/[\u030
 const pdNombre=p=>String(p.cliente||"").trim().split(/\s+/)[0]||"";
 const pdLista=p=>(p.items||[]).map(i=>`• ${i.marca&&!String(i.perfume).toLowerCase().startsWith(i.marca.toLowerCase())?i.marca+" ":""}${i.perfume}${i.cantidad>1?` (×${i.cantidad})`:""}`).join("\n")||"• Tu perfume";
 // mensaje de WhatsApp para cada etapa: nombre, perfumes, total y lo que el cliente necesita saber en ese momento
+function pdNotaAuto(p,est){
+  const n=pdNombre(p), T=pzM(p.total), ef=/efectivo/i.test(p.pago||""), tr=/transfer/i.test(p.pago||""), tj=/tarjeta/i.test(p.pago||"");
+  const M={
+    "Por confirmar":`¡Gracias por tu pedido${n?", "+n:""}! Estamos revisando existencia y en breve te confirmamos la fecha de entrega.`,
+    "Confirmado":`¡Listo${n?", "+n:""}! Tu perfume ya está apartado. `+(tr?`Te enviamos los datos para tu transferencia de ${T} por correo y WhatsApp; usa el concepto ${p.id} y mándanos tu comprobante.`:ef?`Pagas ${T} en efectivo al recibir.`:tj?`En breve te enviamos la liga para pagar ${T} con tarjeta.`:""),
+    "Pagado":`¡Gracias${n?", "+n:""}! Recibimos tu pago de ${T}. Ya estamos preparando tu pedido y te avisamos cuando vaya en camino.`,
+    "En preparación":`Recibimos tu perfume sellado de fábrica y revisamos sello y lote. Pronto te confirmamos el día de entrega.`,
+    "En camino":`Tu pedido va en camino${p.colonia?" a "+p.colonia:""}${p.horario?", en tu horario "+p.horario:""}.${ef?` Ten listos ${T} en efectivo.`:""} Si necesitas cambiar algo, escríbenos por WhatsApp.`,
+    "Entregado":`¡Gracias por tu compra${n?", "+n:""}! Guárdalo en su caja, lejos del sol y del calor, para que dure más. Si te gustó tu experiencia, nos ayudas mucho con una reseña en Google ⭐`,
+    "Cancelado":`Tu pedido quedó cancelado. Si fue un error o quieres otro perfume, escríbenos por WhatsApp; con gusto te ayudamos.`
+  };
+  return (M[est]||"").slice(0,300);
+}
 function pdPlantilla(p,est,nota){
   const n=pdNombre(p), hola=n?`¡Hola ${n}!`:"¡Hola!", L=pdLista(p), T=pzM(p.total), id=p.id, url=pdUrl(id);
   const ef=/efectivo/i.test(p.pago||""), tr=/transfer/i.test(p.pago||""), tj=/tarjeta/i.test(p.pago||"");
@@ -1355,16 +1368,11 @@ function pdPintar(){
         <small>${esc(p.fecha||"")} · ${pzM(p.total)}${p.pago?" · "+esc(p.pago):""}</small></button>
       ${ab?`<div class="pd-det">
         <div class="pd-pasos" role="group" aria-label="Estatus">${PD_EST.map(e=>`<button type="button" data-est="${esc(e)}" class="${e==="Cancelado"?"cancel":""}" aria-pressed="${e===est}">${esc(e)}</button>`).join("")}</div>
-        <label class="hint" for="pdNota">Mensaje para el cliente (opcional, lo ve en la página)</label>
-        <textarea id="pdNota" maxlength="300" placeholder="Ej. Te lo entregamos el viernes entre 4 y 6 pm.">${esc(p.nota||"")}</textarea>
+        <label class="hint" for="pdNota">Mensaje para el cliente · se llena solo con cada estatus; puedes editarlo. Lo ve en la página y en su correo.</label>
+        <textarea id="pdNota" maxlength="300" placeholder="Elige un estatus y aquí aparece el mensaje">${esc(p.nota||"")}</textarea>
         <label class="pd-mail"><input type="checkbox" id="pdMail" ${p.correo?"checked":"disabled"}> <span>${p.correo?`Enviarle correo con el nuevo estatus <small>(${esc(p.correo)})</small>`:"Este pedido no tiene correo: avísale por WhatsApp"}</span></label>
         <div class="pd-acts"><button type="button" class="btn" data-guardar="${esc(p.id)}">Guardar estatus</button></div>
         <p class="pd-ok" id="pdOk"></p>
-        <div class="pd-sec"><h3>Mensaje de WhatsApp</h3>
-          <p class="hint" style="margin:0">Se arma solo con el estatus elegido, su nombre y sus perfumes. Puedes editarlo antes de enviarlo.</p>
-          <textarea id="pdWa" class="pd-wa">${esc(pdPlantilla(p,est,p.nota||""))}</textarea>
-          <div class="pd-acts"><button type="button" class="btn line" data-avisar="${esc(p.id)}">Enviar por WhatsApp</button><button type="button" class="btn line" data-copiar="1">Copiar mensaje</button></div>
-        </div>
         <div class="pd-sec"><h3>Datos de compra</h3>
           ${(p.items||[]).map((i,k)=>`<div class="pd-it" data-k="${k}">
             <div class="t"><b>${esc(i.perfume)}${i.cantidad>1?` ×${i.cantidad}`:""}</b><small>Venta ${pzM(i.precio*i.cantidad)}</small></div>
@@ -1388,7 +1396,7 @@ $("#pdList").addEventListener("click",async e=>{
   if(a){ PD.abierto=PD.abierto===a.dataset.abrir?"":a.dataset.abrir; PD.sel=null; pdPintar(); return; }
   const es=e.target.closest("[data-est]");
   if(es){ es.parentElement.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===es)); PD.sel=es.dataset.est;
-    const p=PD.d.pedidos.find(x=>x.id===PD.abierto); if(p&&$("#pdWa")) $("#pdWa").value=pdPlantilla(p,PD.sel,$("#pdNota").value.trim()); return; }
+    const p=PD.d.pedidos.find(x=>x.id===PD.abierto); if(p&&$("#pdNota")) $("#pdNota").value=pdNotaAuto(p,PD.sel); return; }
   if(e.target.closest("[data-copiar]")){ const t=$("#pdWa").value; try{ await navigator.clipboard.writeText(t); $("#pdOk").textContent="Mensaje copiado ✓"; }catch(x){ $("#pdWa").select(); document.execCommand&&document.execCommand("copy"); $("#pdOk").textContent="Mensaje copiado ✓"; } return; }
   const dt=e.target.closest("[data-detalle]");
   if(dt){
