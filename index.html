@@ -178,6 +178,9 @@ body.v-pedidos .form, body.v-pedidos .prev{display:none}
 .pd-acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .pd-acts .btn{padding:11px 10px;font-size:.88rem}
 .pd-acts .btn.line{background:transparent;border:1px solid var(--gold);color:var(--gold)}
+.pd-mail{display:flex;gap:8px;align-items:flex-start;font-size:.84rem;line-height:1.35;color:var(--ink)}
+.pd-mail input{margin-top:2px;accent-color:var(--gold);width:16px;height:16px;flex:none}
+.pd-mail small{color:var(--muted)}
 .pd-ok{font-size:.82rem;color:#9ED8B4;margin:0;min-height:1em}
 @media (max-width:420px){ .pd-pasos{grid-template-columns:1fr 1fr} .pd-acts{grid-template-columns:1fr} }
 /* ---------- Carritos ---------- */
@@ -1231,6 +1234,7 @@ function pdPintar(){
         <div class="pd-pasos" role="group" aria-label="Estatus">${PD_EST.map(e=>`<button type="button" data-est="${esc(e)}" class="${e==="Cancelado"?"cancel":""}" aria-pressed="${e===est}">${esc(e)}</button>`).join("")}</div>
         <label class="hint" for="pdNota">Mensaje para el cliente (opcional, lo ve en la página)</label>
         <textarea id="pdNota" maxlength="300" placeholder="Ej. Te lo entregamos el viernes entre 4 y 6 pm.">${esc(p.nota||"")}</textarea>
+        <label class="pd-mail"><input type="checkbox" id="pdMail" ${p.correo?"checked":"disabled"}> <span>${p.correo?`Enviarle correo con el nuevo estatus <small>(${esc(p.correo)})</small>`:"Este pedido no tiene correo: avísale por WhatsApp"}</span></label>
         <div class="pd-acts"><button type="button" class="btn" data-guardar="${esc(p.id)}">Guardar</button><button type="button" class="btn line" data-avisar="${esc(p.id)}">Avisar por WhatsApp</button></div>
         <p class="pd-ok" id="pdOk"></p>
         ${(p.historial||[]).length?`<ul class="pd-hist">${p.historial.slice().reverse().map(h=>`<li><b>${esc(h.estatus)}</b> · ${pdHora(h.t)}</li>`).join("")}</ul>`:""}
@@ -1248,10 +1252,10 @@ $("#pdList").addEventListener("click",async e=>{
     const k=lsGet("ea_clave_tarjetas"); if(!k){ $("#pdOk").textContent="Primero guarda la clave de tu hoja."; return; }
     const estatus=PD.sel||p.estatus||"Por confirmar", nota=$("#pdNota").value.trim();
     g.disabled=true; g.textContent="Guardando…";
-    const opts={method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({tipo:"estatus",clave:k,id:p.id,estatus,nota})};
+    const opts={method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({tipo:"estatus",clave:k,id:p.id,estatus,nota,correo:!!($("#pdMail")&&$("#pdMail").checked)})};
     let d=null; try{ const r=await fetch(CATALOG_URL,opts); d=await r.json(); }catch(x){ d={ok:false,error:"red"}; }
     g.disabled=false; g.textContent="Guardar";
-    if(d&&d.ok){ p.estatus=d.estatus; p.historial=d.historial||p.historial; p.nota=d.nota; PD.sel=null; lsSet("ea_pedidos_seg",JSON.stringify(PD.d)); pdPintar(); const ok=$("#pdOk"), m=`${p.id} guardado como “${p.estatus}” ✓ Tu cliente ya lo ve en la página.`; if(ok) ok.textContent=m; else $("#pdInfo").textContent=m; }
+    if(d&&d.ok){ p.estatus=d.estatus; p.historial=d.historial||p.historial; p.nota=d.nota; PD.sel=null; lsSet("ea_pedidos_seg",JSON.stringify(PD.d)); pdPintar(); const ok=$("#pdOk"), m=`${p.id} guardado como “${p.estatus}” ✓ Tu cliente ya lo ve en la página.`+(d.correo==="enviado"?" Le llegó un correo.":d.correo==="error"?" (El correo no se pudo enviar.)":""); if(ok) ok.textContent=m; else $("#pdInfo").textContent=m; }
     else $("#pdOk").textContent=d&&d.error==="clave"?"La clave no coincide. Vuelve a guardarla.":d&&d.error==="red"?"No me pude conectar. Revisa tu internet.":"Tu hoja aún no acepta estatus: publica la nueva versión del script (Implementar → Administrar implementaciones → Nueva versión).";
     return;
   }
