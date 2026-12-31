@@ -147,11 +147,39 @@ label.btn{display:block;text-align:center}
 .pk-cambiar:hover{background:rgba(201,169,110,.12)}
 
 /* ---------- Vistas: Tarjetas / Precios y lives ---------- */
-.vistas{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:5px;max-width:520px}
+.vistas{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:5px;max-width:640px}
 .vistas button{border:0;background:transparent;border-radius:999px;padding:11px 10px;font-weight:700;font-size:.92rem;color:var(--muted);cursor:pointer}
 .vistas button[aria-selected="true"]{background:var(--gold);color:var(--gold-ink)}
 body.v-precios .form, body.v-precios .prev, body.v-carritos .form, body.v-carritos .prev{display:none}
 @media (max-width:420px){ .vistas button{font-size:.8rem;padding:10px 4px} }
+
+/* ---------- Pedidos (seguimiento) ---------- */
+body.v-pedidos .form, body.v-pedidos .prev{display:none}
+.pd{grid-column:1/-1;display:grid;gap:16px;max-width:860px}
+.pd-list{display:grid;gap:8px}
+.pd-row{border:1px solid var(--line);background:var(--panel2);border-radius:14px;overflow:hidden}
+.pd-sum{width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center;text-align:left;background:none;border:0;color:var(--ink);padding:12px 14px;cursor:pointer}
+.pd-sum b{font-size:.98rem}
+.pd-sum small{grid-column:1/-1;color:var(--muted);font-size:.78rem}
+.pd-st{border-radius:999px;padding:3px 10px;font-size:.68rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;background:rgba(201,169,110,.16);color:var(--gold)}
+.pd-st.s-confirmado,.pd-st.s-pagado{background:rgba(120,160,230,.16);color:#A9C3F0}
+.pd-st.s-preparacion,.pd-st.s-camino{background:rgba(230,170,90,.18);color:#F2C48A}
+.pd-st.s-entregado{background:rgba(111,191,142,.16);color:#9ED8B4}
+.pd-st.s-cancelado{background:rgba(217,119,107,.16);color:#F0AFA6}
+.pd-det{border-top:1px solid var(--line);padding:12px 14px 14px;display:grid;gap:12px}
+.pd-pasos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.pd-pasos button{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:10px;padding:10px 6px;font-weight:700;font-size:.8rem;cursor:pointer}
+.pd-pasos button[aria-pressed="true"]{background:var(--gold);border-color:var(--gold);color:var(--gold-ink)}
+.pd-pasos button.cancel{border-color:rgba(217,119,107,.45);color:#F0AFA6}
+.pd-pasos button.cancel[aria-pressed="true"]{background:#D9776B;color:#fff}
+.pd-det textarea{width:100%;min-height:64px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px;color:var(--ink);font:inherit;font-size:.9rem;resize:vertical}
+.pd-hist{margin:0;padding:0;list-style:none;display:grid;gap:3px;font-size:.78rem;color:var(--muted)}
+.pd-hist b{color:var(--ink);font-weight:600}
+.pd-acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pd-acts .btn{padding:11px 10px;font-size:.88rem}
+.pd-acts .btn.line{background:transparent;border:1px solid var(--gold);color:var(--gold)}
+.pd-ok{font-size:.82rem;color:#9ED8B4;margin:0;min-height:1em}
+@media (max-width:420px){ .pd-pasos{grid-template-columns:1fr 1fr} .pd-acts{grid-template-columns:1fr} }
 /* ---------- Carritos ---------- */
 .cr{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,340px);gap:24px;align-items:start}
 .cr-res{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
@@ -259,8 +287,24 @@ body.v-precios .form, body.v-precios .prev, body.v-carritos .form, body.v-carrit
     <button type="button" role="tab" data-v="tarjetas" aria-selected="true">Tarjetas</button>
     <button type="button" role="tab" data-v="precios" aria-selected="false">Precios y lives</button>
     <button type="button" role="tab" data-v="carritos" aria-selected="false">Carritos</button>
+    <button type="button" role="tab" data-v="pedidos" aria-selected="false">Pedidos</button>
   </nav>
 
+  <section class="pd" id="vPedidos" hidden>
+    <div class="pz-card">
+      <div class="pz-top"><h2>Seguimiento de pedidos</h2><button type="button" class="pk-ico" id="pdRecargar" aria-label="Actualizar pedidos" title="Actualizar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button></div>
+      <p class="hint" style="margin:0">Cambia el estatus y tu cliente lo ve en la página (Seguir mi pedido) con su número de pedido y los últimos 4 dígitos de su teléfono.</p>
+      <div class="pz-chips" role="group" aria-label="Filtro de pedidos">
+        <button type="button" data-f="activos" aria-pressed="true">Activos</button>
+        <button type="button" data-f="entregados" aria-pressed="false">Entregados</button>
+        <button type="button" data-f="cancelados" aria-pressed="false">Cancelados</button>
+        <button type="button" data-f="todos" aria-pressed="false">Todos</button>
+      </div>
+      <input class="pz-in" id="pdBusca" placeholder="Buscar por pedido o cliente" autocomplete="off">
+      <p class="hint" id="pdInfo" style="margin:0">Cargando…</p>
+      <div class="pd-list" id="pdList"></div>
+    </div>
+  </section>
   <section class="cr" id="vCarritos" hidden>
     <div class="pz-card">
       <div class="pz-top"><h2>Carritos de tu página</h2><button type="button" class="pk-ico" id="crRecargar" aria-label="Actualizar carritos" title="Actualizar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button></div>
@@ -322,6 +366,7 @@ body.v-precios .form, body.v-precios .prev, body.v-carritos .form, body.v-carrit
           <button type="button" data-f="amora" aria-pressed="false">En Amora</button>
           <button type="button" data-f="magna" aria-pressed="false">Precio de Magna</button>
           <button type="button" data-f="imperio" aria-pressed="false">Precio de Imperio</button>
+          <button type="button" data-f="ufra" aria-pressed="false">Precio de UFRA</button>
           <button type="button" data-f="no" aria-pressed="false">No disponibles</button>
         </div>
         <select id="pzOrden" aria-label="Ordenar"><option value="az">A–Z</option><option value="gan">Mayor ganancia</option><option value="costo">Menor costo</option><option value="venta">Mayor precio</option></select>
@@ -946,11 +991,11 @@ const pzMax=p=>pzVenta(p)?Math.floor(pzVenta(p)/(1+pzCfg().gananciaMinima)):0;  
 function pzFuente(p){
   const e=String(p.estado||"").trim();
   if(/^(agotado|error)/i.test(e)) return "no";
-  return /imperio/i.test(e)?"imperio":/magna/i.test(e)?"magna":"amora";
+  return /ufra/i.test(e)?"ufra":/imperio/i.test(e)?"imperio":/magna/i.test(e)?"magna":"amora";
 }
 // De dónde es el último costo de uno no disponible (solo informativo)
-const pzUltima=p=>{ const e=String(p.estado||""); return /imperio/i.test(e)?"Imperio":/magna/i.test(e)?"Magna":/^error/i.test(e)?"":"Amora"; };
-const pzProv=p=>({amora:"Amora",magna:"Magna",imperio:"Imperio"})[pzFuente(p)]||"";
+const pzUltima=p=>{ const e=String(p.estado||""); return /ufra/i.test(e)?"UFRA":/imperio/i.test(e)?"Imperio":/magna/i.test(e)?"Magna":/^error/i.test(e)?"":"Amora"; };
+const pzProv=p=>({amora:"Amora",magna:"Magna",imperio:"Imperio",ufra:"UFRA"})[pzFuente(p)]||"";
 const pzDisp=p=>pzFuente(p)!=="no";
 const pzTope=p=>p.costo&&pzDisp(p)?Math.min(p.costo,pzMax(p)):pzMax(p);             // lo más que te conviene pagar en un live
 const pzFotoUrl=p=>!p||!p.foto?"":/^https?:/i.test(p.foto)?p.foto:"https://perfumes-puebla.netlify.app/"+String(p.foto).replace(/^\.?\//,"");
@@ -963,11 +1008,13 @@ function pzHace(iso){ if(!iso) return ""; const d=new Date(iso), m=Math.round((D
 function vista(v){
   document.body.classList.toggle("v-precios",v==="precios");
   document.body.classList.toggle("v-carritos",v==="carritos");
-  $("#vPrecios").hidden=v!=="precios"; $("#vCarritos").hidden=v!=="carritos";
+  document.body.classList.toggle("v-pedidos",v==="pedidos");
+  $("#vPrecios").hidden=v!=="precios"; $("#vCarritos").hidden=v!=="carritos"; $("#vPedidos").hidden=v!=="pedidos";
   document.querySelectorAll(".vistas button").forEach(b=>b.setAttribute("aria-selected",b.dataset.v===v));
-  $("#titulo").textContent=v==="precios"?"Precios y lives":v==="carritos"?"Carritos":"Tarjetas para Clientes";
-  $("#subtitulo").textContent=v==="precios"?"Busca el perfume, escribe el precio del live y te digo si te conviene comprarlo.":v==="carritos"?"Qué tienen en el carrito los visitantes de tu página y qué se queda sin comprar.":"Elige el pedido y el paso de la venta: solo verás lo que toca mandar en ese momento.";
+  $("#titulo").textContent=v==="precios"?"Precios y lives":v==="carritos"?"Carritos":v==="pedidos"?"Pedidos":"Tarjetas para Clientes";
+  $("#subtitulo").textContent=v==="precios"?"Busca el perfume, escribe el precio del live y te digo si te conviene comprarlo.":v==="carritos"?"Qué tienen en el carrito los visitantes de tu página y qué se queda sin comprar.":v==="pedidos"?"Actualiza en qué va cada pedido; tu cliente lo ve en la página.":"Elige el pedido y el paso de la venta: solo verás lo que toca mandar en ese momento.";
   if(v==="carritos"&&!CR.cargado) crCargar();
+  if(v==="pedidos"&&!PD.cargado) pdCargar();
   lsSet("ea_vista",v);
   if(v==="precios"&&!PZ.cargado) pzCargar();
   if(v==="tarjetas") pintar();
@@ -1003,13 +1050,13 @@ function pzPintar(){
   const l=pzLista(), cfg=pzCfg(), gm=cfg.gananciaMinima;
   $("#pzRows").innerHTML=l.map(p=>{ const g=pzGan(p);
     return `<button type="button" class="pz-row" data-id="${esc(p.id||p.perfume)}" aria-current="${PZ.sel===p}">
-      ${pzTh(p)}<span class="nm"><b>${esc(p.perfume)}</b><small>${pzFuente(p)==="magna"?'<span class="pz-ago mg">Magna</span> · ':pzFuente(p)==="imperio"?'<span class="pz-ago mg">Imperio</span> · ':pzFuente(p)==="no"?'<span class="pz-ago">No disponible</span> · ':'<span class="pz-ago am">Amora</span> · '}${esc(pzSub(p))}</small></span>
+      ${pzTh(p)}<span class="nm"><b>${esc(p.perfume)}</b><small>${pzFuente(p)==="magna"?'<span class="pz-ago mg">Magna</span> · ':pzFuente(p)==="imperio"?'<span class="pz-ago mg">Imperio</span> · ':pzFuente(p)==="ufra"?'<span class="pz-ago mg">UFRA</span> · ':pzFuente(p)==="no"?'<span class="pz-ago">No disponible</span> · ':'<span class="pz-ago am">Amora</span> · '}${esc(pzSub(p))}</small></span>
       <span class="n">${pzM(p.costo)}</span><span class="n">${pzM(pzVenta(p))}</span>
       <span class="g${isFinite(g)&&g<gm-0.005?" bajo":""}">${pzP(g)}</span><span class="n mx">${pzM(pzTope(p))}</span>
       <span class="d"><span>${pzProv(p)||"Costo"} <span class="n">${pzM(p.costo)}</span></span><span>Vendes <span class="n">${pzM(pzVenta(p))}</span></span><span>Máx. live <span class="n mx">${pzM(pzTope(p))}</span></span></span>
     </button>`; }).join("") || `<p class="hint">${PZ.d?"Ningún perfume coincide con el filtro.":""}</p>`;
   if(PZ.d){ const L=PZ.d.perfumes, n=L.length, cu=f=>L.filter(p=>pzFuente(p)===f).length;
-    $("#pzInfo").textContent=`${n} perfumes · ${cu("amora")} en Amora · ${cu("magna")} con precio de Magna · ${cu("imperio")} de Imperio · ${cu("no")} no disponibles · actualizado ${pzHace(PZ.d.generado)}${PZ.d.promo&&PZ.d.promo.gananciaMax?` · promoción vigente${PZ.d.promo.etiqueta?" ("+PZ.d.promo.etiqueta+")":""}: «Vendes» ya trae el precio con promoción`:""}.`; }
+    $("#pzInfo").textContent=`${n} perfumes · ${cu("amora")} en Amora · ${cu("magna")} con precio de Magna · ${cu("imperio")} de Imperio · ${cu("ufra")} de UFRA · ${cu("no")} no disponibles · actualizado ${pzHace(PZ.d.generado)}${PZ.d.promo&&PZ.d.promo.gananciaMax?` · promoción vigente${PZ.d.promo.etiqueta?" ("+PZ.d.promo.etiqueta+")":""}: «Vendes» ya trae el precio con promoción`:""}.`; }
   pzCalc();
 }
 $("#pzRows").addEventListener("click",e=>{ const b=e.target.closest(".pz-row"); if(!b) return;
@@ -1079,14 +1126,14 @@ function pzCalc(){
   const minPesos=total?Math.round(total*gm):venta-pzMax(p);
   const com=$("#pzCom").checked&&total?Math.round(Math.max(0,ganLive)*cfg.comision):0;
   $("#pzSel").innerHTML=`<div class="pz-ficha"><button type="button" class="pz-foto" id="pzFoto" aria-label="Ver foto en grande"${fu?"":" disabled"}>${fu?`<img src="${esc(fu)}" alt="Foto de ${esc(p.perfume)}" onerror="this.parentNode.innerHTML=pzLogo()+'<em>Sin foto</em>'"><em>Ampliar</em>`:pzLogo()+"<em>Sin foto</em>"}</button>
-    <div class="pz-sel"><b>${esc(p.perfume)}</b><span>${esc(pzSub(p))} · ${pzFuente(p)==="amora"?'<span style="color:#9ED8B4">disponible en Amora</span>':pzFuente(p)==="magna"?'<span style="color:#E6D3AA">precio de Magna</span>':pzFuente(p)==="imperio"?'<span style="color:#E6D3AA">precio de Imperio de Fragancias</span>':'<span style="color:#F0AFA6">no disponible (ni Amora, ni Magna, ni Imperio)</span>'}${p.actualizado?" · precio revisado "+pzHace(p.actualizado):""}</span></div></div>
+    <div class="pz-sel"><b>${esc(p.perfume)}</b><span>${esc(pzSub(p))} · ${pzFuente(p)==="amora"?'<span style="color:#9ED8B4">disponible en Amora</span>':pzFuente(p)==="magna"?'<span style="color:#E6D3AA">precio de Magna</span>':pzFuente(p)==="imperio"?'<span style="color:#E6D3AA">precio de Imperio de Fragancias</span>':pzFuente(p)==="ufra"?'<span style="color:#E6D3AA">precio de UFRA</span>':'<span style="color:#F0AFA6">no disponible (ni Amora, Magna, Imperio ni UFRA)</span>'}${p.actualizado?" · precio revisado "+pzHace(p.actualizado):""}</span></div></div>
     <div class="pz-st" style="margin-top:12px">
       <div><small>${disp?"Te cuesta en "+prov:"Último costo"}</small><b>${pzM(p.costo)}</b><i>${!disp?(pzUltima(p)?"de "+pzUltima(p)+", ":"")+"hoy no lo puedes pedir":p.habitual&&p.costo&&p.habitual>p.costo?"habitual "+pzM(p.habitual):"&nbsp;"}</i></div>
       <div><small>Lo vendes en</small><b>${pzM(venta)}</b><i>${promo?"con promoción (normal "+pzM(p.precio)+")":p.referencia?"tienda "+pzM(p.referencia):"&nbsp;"}</i></div>
       <div><small>${disp?"Ganas comprando en "+prov:"Ganancia con último costo"}</small><b>${p.costo?pzM(venta-p.costo):"—"}</b><i>${pzP(g)} sobre tu costo</i></div>
       <div class="${!total?"vacio":pctLive>=gm-0.005?"ok":"bajo"}"><small>Ganas comprando en el live</small><b>${total?pzM(ganLive):"Escribe el precio"}</b><i>${total?`${pzP(pctLive)} sobre lo que pagas${com?` · ${pzM(ganLive-com)} con comisión`:""}`:"abajo, en «Precio en el live»"}</i></div>
       <div class="max" style="border-color:var(--line);background:var(--panel2)"><small>Tu ganancia mínima (${pzP(gm)})</small><b style="color:var(--ink);font-size:1.25rem">${pzM(minPesos)}</b><i>${total?`${pzP(gm)} de lo que pagarías en el live (${pzM(total)}). ${ganLive>=minPesos?`Con este precio ganas ${pzM(ganLive-minPesos)} más que tu mínimo.`:`Te faltarían ${pzM(minPesos-ganLive)} para llegar a tu mínimo.`}`:`Lo que ganas si pagas el máximo de ${pzM(pzMax(p))}.`}</i></div>
-      <div class="max"><small>Máximo a pagar en el live</small><b>${pzM(tope)}</b><i>${p.costo&&disp?(tope<p.costo?`Así ganas tu ${pzP(gm)}. Con tu precio actual, ${prov} te deja menos de eso.`:`Más arriba te sale mejor comprarlo en ${prov}.`):`Ni Amora, ni Magna, ni Imperio lo tienen: hasta aquí todavía ganas tu ${pzP(gm)}.`} Incluye el envío.</i></div>
+      <div class="max"><small>Máximo a pagar en el live</small><b>${pzM(tope)}</b><i>${p.costo&&disp?(tope<p.costo?`Así ganas tu ${pzP(gm)}. Con tu precio actual, ${prov} te deja menos de eso.`:`Más arriba te sale mejor comprarlo en ${prov}.`):`Ni Amora, Magna, Imperio ni UFRA lo tienen: hasta aquí todavía ganas tu ${pzP(gm)}.`} Incluye el envío.</i></div>
     </div>`;
   if(!total){ ver.innerHTML=""; return; }
   const pct=pctLive;
@@ -1094,7 +1141,7 @@ function pzCalc(){
   if(pct<gm-0.005) ver.innerHTML=pzVeredicto("no",venta<=total?"Perderías dinero":"No te conviene",[...pzLineasGanancia(venta,total),`Tu mínimo es ${pzP(gm)} (${pzM(minPesos)}): págalo en ${pzM(pzMax(p))} o menos (con envío).`]);
   else if(p.costo&&disp&&total>p.costo*1.02) ver.innerHTML=pzVeredicto("no","No te conviene",[`Está ${pzM(total-p.costo)} más caro que en ${prov} (${pzM(p.costo)}).`,`Comprándolo en el live ganarías ${pzM(ganLive)} (${pzP(pctLive)}); en ${prov}, ${pzM(venta-p.costo)} (${pzP(g)}).`,`Mejor pídelo a ${prov}.`]);
   else if(p.costo&&disp&&total>=p.costo*0.98) ver.innerHTML=pzVeredicto("igual","Casi igual que en "+prov,[`La diferencia es de ${pzM(Math.abs(p.costo-total))}. Solo conviene si quieres tenerlo ya en tu inventario.`,...pzLineasGanancia(venta,total)]);
-  else ver.innerHTML=pzVeredicto("si","Te conviene",[p.costo&&disp?`Te ahorras <strong>${pzM(p.costo-total)}</strong> contra ${prov} (${pzP(1-total/p.costo)} menos).`:"Ni Amora, ni Magna, ni Imperio lo tienen y con este precio sí ganas tu mínimo: es buena oportunidad para tenerlo.",...pzLineasGanancia(venta,total)]);
+  else ver.innerHTML=pzVeredicto("si","Te conviene",[p.costo&&disp?`Te ahorras <strong>${pzM(p.costo-total)}</strong> contra ${prov} (${pzP(1-total/p.costo)} menos).`:"Ni Amora, Magna, Imperio ni UFRA lo tienen y con este precio sí ganas tu mínimo: es buena oportunidad para tenerlo.",...pzLineasGanancia(venta,total)]);
 }
 /* ================= Vista "Carritos" ================= */
 const CR={d:null,filtro:"abierto"};
@@ -1145,7 +1192,80 @@ function crPintar(){
   const rk=Object.values(cuenta).sort((a,b)=>b.carritos-a.carritos||b.n-a.n).slice(0,12);
   $("#crRank").innerHTML=rk.map(r=>`<li><span>${esc(r.nom)}</span><b>${r.carritos} carrito${r.carritos===1?"":"s"}</b></li>`).join("")||`<li><span class="hint">Todavía no hay datos.</span></li>`;
 }
-{ const v=new URLSearchParams(location.search).get("vista"); if(v==="precios"||v==="tarjetas"||v==="carritos") vista(v); else if(lsGet("ea_vista")==="precios"||lsGet("ea_vista")==="carritos") vista(lsGet("ea_vista")); }
+/* ================= Vista "Pedidos" (seguimiento) ================= */
+const PD={d:null,filtro:"activos",abierto:""};
+const PD_EST=["Por confirmar","Confirmado","Pagado","En preparación","En camino","Entregado","Cancelado"];
+const PD_TXT={"Por confirmar":"Pedido recibido","Confirmado":"Pedido confirmado","Pagado":"Pago recibido","En preparación":"Preparando tu pedido","En camino":"En camino","Entregado":"Entregado","Cancelado":"Cancelado"};
+const pdCls=e=>"s-"+String(e||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace("por confirmar","recibido").replace("en preparacion","preparacion").replace("en camino","camino");
+const pdUrl=id=>`https://perfumes-puebla.netlify.app/#pedido=${encodeURIComponent(id)}`;
+function pdCargar(){
+  PD.cargado=true;
+  try{ const c=JSON.parse(lsGet("ea_pedidos_seg")||"null"); if(c&&c.pedidos){ PD.d=c; pdPintar(); } }catch(e){}
+  const k=lsGet("ea_clave_tarjetas");
+  if(!k){ $("#pdInfo").textContent="Guarda la clave de tu hoja (en Tarjetas o en Precios) para ver tus pedidos."; return; }
+  $("#pdRecargar").disabled=true;
+  fetch(`${CATALOG_URL}?pedidos=1&clave=${encodeURIComponent(k)}&t=${Date.now()}`).then(r=>r.json()).then(d=>{
+    if(d&&d.ok===false&&d.error==="clave"){ $("#pdInfo").textContent="La clave no coincide. Vuelve a guardarla."; return; }
+    if(!d||!Array.isArray(d.pedidos)){ $("#pdInfo").textContent="No se pudo leer la lista de pedidos."; return; }
+    d.generado=new Date().toISOString(); PD.d=d; lsSet("ea_pedidos_seg",JSON.stringify(d)); pdPintar();
+  }).catch(()=>{ $("#pdInfo").textContent=PD.d?"Sin conexión: muestro lo último guardado.":"No me pude conectar con tu hoja."; })
+    .finally(()=>{ $("#pdRecargar").disabled=false; });
+}
+$("#pdRecargar").onclick=pdCargar;
+$("#pdBusca").addEventListener("input",pdPintar);
+document.querySelectorAll("#vPedidos .pz-chips button").forEach(b=>b.onclick=()=>{ PD.filtro=b.dataset.f; document.querySelectorAll("#vPedidos .pz-chips button").forEach(x=>x.setAttribute("aria-pressed",x===b)); pdPintar(); });
+function pdHora(t){ const d=new Date(t); return isNaN(d)?"":`${d.getDate()} ${MES3[d.getMonth()]} · ${d.toLocaleTimeString("es-MX",{hour:"2-digit",minute:"2-digit"})}`; }
+function pdPintar(){
+  if(!PD.d) return;
+  const q=$("#pdBusca").value.trim().toLowerCase();
+  const filtro=p=>PD.filtro==="todos"?true:PD.filtro==="entregados"?p.estatus==="Entregado":PD.filtro==="cancelados"?p.estatus==="Cancelado":!/^(entregado|cancelado)$/i.test(p.estatus);
+  const lista=PD.d.pedidos.filter(filtro).filter(p=>!q||(p.id+" "+p.cliente).toLowerCase().includes(q));
+  const activos=PD.d.pedidos.filter(p=>!/^(entregado|cancelado)$/i.test(p.estatus)).length;
+  $("#pdInfo").textContent=`${activos} pedido${activos===1?"":"s"} activo${activos===1?"":"s"} · ${PD.d.pedidos.length} en total.`;
+  $("#pdList").innerHTML=lista.map(p=>{
+    const ab=PD.abierto===p.id, est=p.estatus||"Por confirmar";
+    return `<div class="pd-row" data-id="${esc(p.id)}">
+      <button type="button" class="pd-sum" data-abrir="${esc(p.id)}" aria-expanded="${ab}"><b>${esc(p.id)} · ${esc(p.cliente||"—")}</b><span class="pd-st ${pdCls(est)}">${esc(est)}</span>
+        <small>${esc(p.fecha||"")} · ${pzM(p.total)}${p.pago?" · "+esc(p.pago):""}</small></button>
+      ${ab?`<div class="pd-det">
+        <div class="pd-pasos" role="group" aria-label="Estatus">${PD_EST.map(e=>`<button type="button" data-est="${esc(e)}" class="${e==="Cancelado"?"cancel":""}" aria-pressed="${e===est}">${esc(e)}</button>`).join("")}</div>
+        <label class="hint" for="pdNota">Mensaje para el cliente (opcional, lo ve en la página)</label>
+        <textarea id="pdNota" maxlength="300" placeholder="Ej. Te lo entregamos el viernes entre 4 y 6 pm.">${esc(p.nota||"")}</textarea>
+        <div class="pd-acts"><button type="button" class="btn" data-guardar="${esc(p.id)}">Guardar</button><button type="button" class="btn line" data-avisar="${esc(p.id)}">Avisar por WhatsApp</button></div>
+        <p class="pd-ok" id="pdOk"></p>
+        ${(p.historial||[]).length?`<ul class="pd-hist">${p.historial.slice().reverse().map(h=>`<li><b>${esc(h.estatus)}</b> · ${pdHora(h.t)}</li>`).join("")}</ul>`:""}
+      </div>`:""}
+    </div>`; }).join("")||`<p class="hint">No hay pedidos en este filtro.</p>`;
+}
+$("#pdList").addEventListener("click",async e=>{
+  const a=e.target.closest("[data-abrir]");
+  if(a){ PD.abierto=PD.abierto===a.dataset.abrir?"":a.dataset.abrir; PD.sel=null; pdPintar(); return; }
+  const es=e.target.closest("[data-est]");
+  if(es){ es.parentElement.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===es)); PD.sel=es.dataset.est; return; }
+  const g=e.target.closest("[data-guardar]");
+  if(g){
+    const p=PD.d.pedidos.find(x=>x.id===g.dataset.guardar); if(!p) return;
+    const k=lsGet("ea_clave_tarjetas"); if(!k){ $("#pdOk").textContent="Primero guarda la clave de tu hoja."; return; }
+    const estatus=PD.sel||p.estatus||"Por confirmar", nota=$("#pdNota").value.trim();
+    g.disabled=true; g.textContent="Guardando…";
+    const opts={method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({tipo:"estatus",clave:k,id:p.id,estatus,nota})};
+    let d=null; try{ const r=await fetch(CATALOG_URL,opts); d=await r.json(); }catch(x){ d={ok:false,error:"red"}; }
+    g.disabled=false; g.textContent="Guardar";
+    if(d&&d.ok){ p.estatus=d.estatus; p.historial=d.historial||p.historial; p.nota=d.nota; PD.sel=null; lsSet("ea_pedidos_seg",JSON.stringify(PD.d)); pdPintar(); const ok=$("#pdOk"), m=`${p.id} guardado como “${p.estatus}” ✓ Tu cliente ya lo ve en la página.`; if(ok) ok.textContent=m; else $("#pdInfo").textContent=m; }
+    else $("#pdOk").textContent=d&&d.error==="clave"?"La clave no coincide. Vuelve a guardarla.":d&&d.error==="red"?"No me pude conectar. Revisa tu internet.":"Tu hoja aún no acepta estatus: publica la nueva versión del script (Implementar → Administrar implementaciones → Nueva versión).";
+    return;
+  }
+  const w=e.target.closest("[data-avisar]");
+  if(w){
+    const p=PD.d.pedidos.find(x=>x.id===w.dataset.avisar); if(!p) return;
+    const est=PD.sel||p.estatus||"Por confirmar", nombre=String(p.cliente||"").split(/\s+/)[0];
+    const tel=String(p.telefono||"").replace(/\D/g,""), num=tel.length===10?"52"+tel:tel;
+    const nota=$("#pdNota").value.trim();
+    const txt=`¡Hola${nombre?" "+nombre:""}! 🖤 Tu pedido ${p.id} ahora está: *${PD_TXT[est]||est}*.${nota?"\n\n"+nota:""}\n\nPuedes seguirlo aquí (con los últimos 4 dígitos de tu teléfono):\n${pdUrl(p.id)}`;
+    const l=document.createElement("a"); l.href=`https://wa.me/${num}?text=${encodeURIComponent(txt)}`; l.target="_blank"; l.rel="noopener"; document.body.appendChild(l); l.click(); l.remove();
+  }
+});
+{ const v=new URLSearchParams(location.search).get("vista"); if(["precios","tarjetas","carritos","pedidos"].includes(v)) vista(v); else if(["precios","carritos","pedidos"].includes(lsGet("ea_vista"))) vista(lsGet("ea_vista")); }
 /* ---------- App instalable (PWA) ---------- */
 const enApp=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
 if("serviceWorker" in navigator&&window.isSecureContext) navigator.serviceWorker.register("sw-tarjetas.js").catch(()=>{});
