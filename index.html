@@ -323,12 +323,84 @@ body.v-pedidos .form, body.v-pedidos .prev{display:none}
   .pz-row > .n{display:none}
 }
 @media (min-width:561px){ .pz-row .d{display:none} }
+
+/* ================= Portada de inicio (NIP / huella) ================= */
+body.bloqueado{overflow:hidden}
+#lock{position:fixed;inset:0;z-index:1000;overflow-y:auto;overscroll-behavior:contain;color:var(--ink);
+  background:radial-gradient(120% 60% at 50% 32%,rgba(201,169,110,.20),rgba(201,169,110,0) 60%),radial-gradient(90% 50% at 50% 100%,rgba(142,106,46,.18),transparent 70%),#0A0A0B;
+  display:flex;flex-direction:column;align-items:center;padding:calc(26px + env(safe-area-inset-top,0px)) 0 calc(22px + env(safe-area-inset-bottom,0px))}
+#lock[hidden]{display:none}
+.lk-marca{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
+.lk-logo{width:78px;height:78px;filter:drop-shadow(0 0 18px rgba(201,169,110,.35))}
+.lk-nombre{font-family:var(--display);font-weight:600;font-size:1.55rem;letter-spacing:.14em;text-transform:uppercase;line-height:1.15;
+  background:linear-gradient(180deg,#F6E3AE,#C9A96E 60%,#8E6A2E);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lk-sub{font-size:.95rem;color:var(--muted);letter-spacing:.06em}
+/* vitrina: perfumes sobre una repisa dorada */
+.lk-vitrina{position:relative;width:100%;max-width:560px;height:min(38vh,300px);min-height:220px;margin:22px 0 10px;overflow:hidden}
+.lk-it{position:absolute;bottom:34px;left:50%;width:46%;height:82%;display:flex;align-items:flex-end;justify-content:center;
+  transition:transform 1s cubic-bezier(.2,.8,.2,1),opacity 1s,filter 1s;will-change:transform}
+.lk-it img{max-width:100%;max-height:100%;object-fit:contain;filter:drop-shadow(0 16px 18px rgba(0,0,0,.65))}
+.lk-it img.blanco{background:#fff;border-radius:50%;padding:14%;box-sizing:border-box;aspect-ratio:1/1;width:88%;object-fit:contain;box-shadow:0 0 0 2px rgba(201,169,110,.85),0 0 22px 4px rgba(201,169,110,.3)}
+.lk-it .refl{position:absolute;left:0;right:0;bottom:-34px;height:34px;overflow:hidden;opacity:.22;transform:scaleY(-1);filter:blur(1px);
+  -webkit-mask-image:linear-gradient(to top,#000,transparent);mask-image:linear-gradient(to top,#000,transparent);display:flex;justify-content:center;align-items:flex-end}
+.lk-it .refl img{filter:none;max-height:none;height:auto}
+.lk-repisa{position:absolute;left:-5%;right:-5%;bottom:30px;height:6px;border-radius:6px;background:linear-gradient(90deg,transparent,#8E6A2E 8%,#F6E3AE 50%,#8E6A2E 92%,transparent);
+  box-shadow:0 0 18px 2px rgba(232,206,150,.45),0 8px 24px rgba(201,169,110,.25)}
+.lk-repisa::after{content:"";position:absolute;left:10%;right:10%;top:6px;height:30px;background:radial-gradient(50% 100% at 50% 0,rgba(232,206,150,.22),transparent)}
+.lk-nom{position:absolute;bottom:4px;left:0;right:0;text-align:center;font-size:.8rem;color:var(--gold);letter-spacing:.08em;transition:opacity .5s}
+/* NIP */
+.lk-nip{display:flex;flex-direction:column;align-items:center;gap:14px;margin-top:6px;width:100%;max-width:360px;padding:0 22px;box-sizing:border-box}
+.lk-nip h2{font-family:var(--body);font-weight:800;font-size:1.35rem;margin:0;text-align:center}
+.lk-puntos{display:flex;gap:18px}
+.lk-puntos i{width:16px;height:16px;border-radius:50%;border:2px solid var(--gold);transition:background .2s,transform .2s}
+.lk-puntos i.on{background:var(--gold);transform:scale(1.08)}
+.lk-puntos.mal{animation:lkMal .45s}
+@keyframes lkMal{20%,60%{transform:translateX(-9px)}40%,80%{transform:translateX(9px)}}
+.lk-msg{min-height:1.2em;margin:-4px 0 0;font-size:.86rem;color:var(--muted);text-align:center}
+.lk-msg.err{color:#F0AFA6}
+.lk-tec{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;width:100%}
+.lk-tec button{height:62px;border-radius:16px;border:1px solid var(--line);background:linear-gradient(180deg,#1E1D20,#151417);color:var(--ink);font:700 1.6rem/1 var(--body);cursor:pointer;
+  transition:transform .12s,background .2s;-webkit-tap-highlight-color:transparent}
+.lk-tec button:active{transform:scale(.95);background:#26241F}
+.lk-tec .huella{background:linear-gradient(180deg,#E8CE96,#C9A96E);color:var(--gold-ink);border:0;font-size:1rem;display:flex;align-items:center;justify-content:center;gap:7px}
+.lk-tec .borrar{background:transparent;border:0;font-size:1rem;font-weight:600}
+.lk-tec .vacio{visibility:hidden}
+.lk-nip.con-panel > :not(#lkPanelBox){display:none!important}
+.lk-olvide{border:0;background:none;color:var(--ink);text-decoration:underline;font-size:.95rem;cursor:pointer;padding:6px}
+.lk-panel{width:100%;display:grid;gap:10px;text-align:center}
+.lk-panel p{margin:0;color:var(--muted);font-size:.9rem}
+.lk-panel input{width:100%;box-sizing:border-box;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:13px;color:var(--ink);font:inherit;text-align:center;letter-spacing:.05em}
+.lk-panel .btn{width:100%}
+.lk-panel .lnk{border:0;background:none;color:var(--muted);text-decoration:underline;cursor:pointer;font-size:.88rem}
+.salir{flex:none;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:999px;padding:8px 13px;font:600 .84rem/1 var(--body);cursor:pointer}
+.salir:hover{color:var(--ink);border-color:var(--gold)}
+@media (prefers-reduced-motion:reduce){ .lk-it{transition:none} }
 </style></head><body>
+<div id="lock" role="dialog" aria-modal="true" aria-label="Entrar a la administración">
+  <div class="lk-marca"><svg viewBox="0 0 200 200" aria-hidden="true" class="lk-logo"><defs><linearGradient id="lkG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F6E3AE"/><stop offset=".45" stop-color="#D4AE68"/><stop offset="1" stop-color="#8E6A2E"/></linearGradient><radialGradient id="lkI" cx=".5" cy=".45" r=".7"><stop offset="0" stop-color="#FFF8E6"/><stop offset=".7" stop-color="#F0DDAF"/><stop offset="1" stop-color="#C9A25E"/></radialGradient></defs><g transform="translate(100 100)"><circle r="97" fill="#0B0A08"/><circle r="92" fill="none" stroke="url(#lkG)" stroke-width="3.2"/><g transform="rotate(0)"><path d="M0,-87 C9,-78 19,-67 19,-58 C19,-48 9,-40 0,-33 C-9,-40 -19,-48 -19,-58 C-19,-67 -9,-78 0,-87 Z" fill="url(#lkG)"/><path d="M-14,-53 C-13,-65 -7,-75 -1,-81 C-4,-71 -6,-61 -4,-43 C-9,-45 -13,-49 -14,-53 Z" fill="#0B0A08"/></g><g transform="rotate(45)"><path d="M0,-87 C9,-78 19,-67 19,-58 C19,-48 9,-40 0,-33 C-9,-40 -19,-48 -19,-58 C-19,-67 -9,-78 0,-87 Z" fill="url(#lkG)"/><path d="M-14,-53 C-13,-65 -7,-75 -1,-81 C-4,-71 -6,-61 -4,-43 C-9,-45 -13,-49 -14,-53 Z" fill="#0B0A08"/></g><g transform="rotate(90)"><path d="M0,-87 C9,-78 19,-67 19,-58 C19,-48 9,-40 0,-33 C-9,-40 -19,-48 -19,-58 C-19,-67 -9,-78 0,-87 Z" fill="url(#lkG)"/><path d="M-14,-53 C-13,-65 -7,-75 -1,-81 C-4,-71 -6,-61 -4,-43 C-9,-45 -13,-49 -14,-53 Z" fill="#0B0A08"/></g><g transform="rotate(135)"><path d="M0,-87 C9,-78 19,-67 19,-58 C19,-48 9,-40 0,-33 C-9,-40 -19,-48 -19,-58 C-19,-67 -9,-78 0,-87 Z" fill="url(#lkG)"/><path d="M-14,-53 C-13,-65 -7,-75 -1,-81 C-4,-71 -6,-61 -4,-43 C-9,-45 -13,-49 -14,-53 Z" fill="#0B0A08"/></g><g transform="rotate(180)"><path d="M0,-87 C9,-78 19,-67 19,-58 C19,-48 9,-40 0,-33 C-9,-40 -19,-48 -19,-58 C-19,-67 -9,-78 0,-87 Z" fill="url(#lkG)"/><path d="M-14,-53 C-13,-65 -7,-75 -1,-81 C-4,-71 -6,-61 -4,-43 C-9,-45 -13,-49 -14,-53 Z" fill="#0B0A08"/></g><g transform="rotate(225)"><path d="M0,-87 C9,-78 19,-67 19,-58 C19,-48 9,-40 0,-33 C-9,-40 -19,-48 -19,-58 C-19,-67 -9,-78 0,-87 Z" fill="url(#lkG)"/><path d="M-14,-53 C-13,-65 -7,-75 -1,-81 C-4,-71 -6,-61 -4,-43 C-9,-45 -13,-49 -14,-53 Z" fill="#0B0A08"/></g><g transform="rotate(270)"><path d="M0,-87 C9,-78 19,-67 19,-58 C19,-48 9,-40 0,-33 C-9,-40 -19,-48 -19,-58 C-19,-67 -9,-78 0,-87 Z" fill="url(#lkG)"/><path d="M-14,-53 C-13,-65 -7,-75 -1,-81 C-4,-71 -6,-61 -4,-43 C-9,-45 -13,-49 -14,-53 Z" fill="#0B0A08"/></g><g transform="rotate(315)"><path d="M0,-87 C9,-78 19,-67 19,-58 C19,-48 9,-40 0,-33 C-9,-40 -19,-48 -19,-58 C-19,-67 -9,-78 0,-87 Z" fill="url(#lkG)"/><path d="M-14,-53 C-13,-65 -7,-75 -1,-81 C-4,-71 -6,-61 -4,-43 C-9,-45 -13,-49 -14,-53 Z" fill="#0B0A08"/></g><rect x="-5.5" y="-29" width="11" height="6" rx="1.2" fill="url(#lkG)"/><rect x="-8.5" y="-24" width="17" height="7" rx="1.6" fill="none" stroke="url(#lkG)" stroke-width="2.4"/><rect x="-18" y="-16" width="36" height="34" rx="6.5" fill="none" stroke="url(#lkG)" stroke-width="3.2"/><rect x="-12.5" y="-10.5" width="25" height="23" rx="3.5" fill="url(#lkI)"/></g></svg><div class="lk-nombre">Esencia<br>Angelopolitana</div><div class="lk-sub">Administración</div></div>
+  <div class="lk-vitrina" id="lkVitrina" aria-hidden="true"><div class="lk-repisa"></div><div class="lk-nom" id="lkNom"></div></div>
+  <div class="lk-nip" id="lkNip">
+    <h2 id="lkTit">Escribe tu NIP</h2>
+    <div class="lk-puntos" id="lkPuntos"><i></i><i></i><i></i><i></i></div>
+    <p class="lk-msg" id="lkMsg" role="status"></p>
+    <div class="lk-tec" id="lkTec">
+      <button type="button" data-n="1">1</button><button type="button" data-n="2">2</button><button type="button" data-n="3">3</button>
+      <button type="button" data-n="4">4</button><button type="button" data-n="5">5</button><button type="button" data-n="6">6</button>
+      <button type="button" data-n="7">7</button><button type="button" data-n="8">8</button><button type="button" data-n="9">9</button>
+      <button type="button" class="huella vacio" id="lkHuella" aria-label="Entrar con huella"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6.5 6.8A7.5 7.5 0 0 1 19.5 12v1.5M4.5 10.5A7.6 7.6 0 0 0 4.5 13M8 19.5c1-1.8 1.5-4 1.5-6.5a2.5 2.5 0 0 1 5 0c0 3-.6 5.6-1.8 7.8M12 13c0 3.2-.8 6-2.3 8.2M17 15.5c-.2 1.9-.7 3.6-1.4 5.1"/></svg>Huella</button>
+      <button type="button" data-n="0">0</button><button type="button" class="borrar" id="lkBorrar">Borrar</button>
+    </div>
+    <button type="button" class="lk-olvide" id="lkOlvide">Olvidé mi NIP</button>
+    <div id="lkPanelBox" style="width:100%"></div>
+  </div>
+</div>
+<script>try{ if(localStorage.getItem("ea_sesion")==="1") document.getElementById("lock").hidden=true; else document.body.classList.add("bloqueado"); }catch(e){}</script>
 
 <div class="wrap">
   <header><svg viewBox="0 0 200 200" aria-hidden="true"><defs><linearGradient id="eaG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F6E3AE"/><stop offset=".45" stop-color="#D4AE68"/><stop offset="1" stop-color="#8E6A2E"/></linearGradient><radialGradient id="eaI" cx=".5" cy=".45" r=".7"><stop offset="0" stop-color="#FFF8E6"/><stop offset=".7" stop-color="#F0DDAF"/><stop offset="1" stop-color="#C9A25E"/></radialGradient></defs><g transform="translate(100 100)"><circle r="97" fill="#0B0A08"/><circle r="92" fill="none" stroke="url(#eaG)" stroke-width="3.2"/><g transform="rotate(0)"><path d="M0,-87 C9,-78 19,-67 19,-58 C19,-48 9,-40 0,-33 C-9,-40 -19,-48 -19,-58 C-19,-67 -9,-78 0,-87 Z" fill="url(#eaG)"/><path d="M-14,-53 C-13,-65 -7,-75 -1,-81 C-4,-71 -6,-61 -4,-43 C-9,-45 -13,-49 -14,-53 Z" fill="#0B0A08"/></g><g transform="rotate(45)"><path d="M0,-87 C9,-78 19,-67 19,-58 C19,-48 9,-40 0,-33 C-9,-40 -19,-48 -19,-58 C-19,-67 -9,-78 0,-87 Z" fill="url(#eaG)"/><path d="M-14,-53 C-13,-65 -7,-75 -1,-81 C-4,-71 -6,-61 -4,-43 C-9,-45 -13,-49 -14,-53 Z" fill="#0B0A08"/></g><g transform="rotate(90)"><path d="M0,-87 C9,-78 19,-67 19,-58 C19,-48 9,-40 0,-33 C-9,-40 -19,-48 -19,-58 C-19,-67 -9,-78 0,-87 Z" fill="url(#eaG)"/><path d="M-14,-53 C-13,-65 -7,-75 -1,-81 C-4,-71 -6,-61 -4,-43 C-9,-45 -13,-49 -14,-53 Z" fill="#0B0A08"/></g><g transform="rotate(135)"><path d="M0,-87 C9,-78 19,-67 19,-58 C19,-48 9,-40 0,-33 C-9,-40 -19,-48 -19,-58 C-19,-67 -9,-78 0,-87 Z" fill="url(#eaG)"/><path d="M-14,-53 C-13,-65 -7,-75 -1,-81 C-4,-71 -6,-61 -4,-43 C-9,-45 -13,-49 -14,-53 Z" fill="#0B0A08"/></g><g transform="rotate(180)"><path d="M0,-87 C9,-78 19,-67 19,-58 C19,-48 9,-40 0,-33 C-9,-40 -19,-48 -19,-58 C-19,-67 -9,-78 0,-87 Z" fill="url(#eaG)"/><path d="M-14,-53 C-13,-65 -7,-75 -1,-81 C-4,-71 -6,-61 -4,-43 C-9,-45 -13,-49 -14,-53 Z" fill="#0B0A08"/></g><g transform="rotate(225)"><path d="M0,-87 C9,-78 19,-67 19,-58 C19,-48 9,-40 0,-33 C-9,-40 -19,-48 -19,-58 C-19,-67 -9,-78 0,-87 Z" fill="url(#eaG)"/><path d="M-14,-53 C-13,-65 -7,-75 -1,-81 C-4,-71 -6,-61 -4,-43 C-9,-45 -13,-49 -14,-53 Z" fill="#0B0A08"/></g><g transform="rotate(270)"><path d="M0,-87 C9,-78 19,-67 19,-58 C19,-48 9,-40 0,-33 C-9,-40 -19,-48 -19,-58 C-19,-67 -9,-78 0,-87 Z" fill="url(#eaG)"/><path d="M-14,-53 C-13,-65 -7,-75 -1,-81 C-4,-71 -6,-61 -4,-43 C-9,-45 -13,-49 -14,-53 Z" fill="#0B0A08"/></g><g transform="rotate(315)"><path d="M0,-87 C9,-78 19,-67 19,-58 C19,-48 9,-40 0,-33 C-9,-40 -19,-48 -19,-58 C-19,-67 -9,-78 0,-87 Z" fill="url(#eaG)"/><path d="M-14,-53 C-13,-65 -7,-75 -1,-81 C-4,-71 -6,-61 -4,-43 C-9,-45 -13,-49 -14,-53 Z" fill="#0B0A08"/></g><rect x="-5.5" y="-29" width="11" height="6" rx="1.2" fill="url(#eaG)"/><rect x="-8.5" y="-24" width="17" height="7" rx="1.6" fill="none" stroke="url(#eaG)" stroke-width="2.4"/><rect x="-18" y="-16" width="36" height="34" rx="6.5" fill="none" stroke="url(#eaG)" stroke-width="3.2"/><rect x="-12.5" y="-10.5" width="25" height="23" rx="3.5" fill="url(#eaI)"/></g></svg>
     <div><h1 id="titulo">Tarjetas para Clientes</h1><p id="subtitulo">Elige el pedido y el paso de la venta: solo verás lo que toca mandar en ese momento.</p></div>
-    <button type="button" class="instalar" id="instalar" hidden>Instalar app</button></header>
+    <button type="button" class="instalar" id="instalar" hidden>Instalar app</button>
+    <button type="button" class="salir" id="salir" title="Cerrar sesión"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l-5-5 5-5M5 12h11"/></svg>Salir</button></header>
   <div class="ios-tip" id="iosTip" hidden><span>Para instalarla en tu iPhone: toca <b>Compartir</b> (el cuadro con flecha) y luego <b>«Agregar a inicio»</b>.</span><button type="button" id="iosCerrar" aria-label="Cerrar">✕</button></div>
   <nav class="vistas" role="tablist" aria-label="Vista">
     <button type="button" role="tab" data-v="tarjetas" aria-selected="true">Tarjetas</button>
@@ -1480,5 +1552,109 @@ $("#copiar").onclick=async()=>{ const t=$("#texto").textContent;
   catch(e){ const r=document.createRange(); r.selectNodeContents($("#texto")); const s=getSelection(); s.removeAllRanges(); s.addRange(r); $("#copiar").textContent="Selecciona y copia el texto" }
   setTimeout(()=>$("#copiar").textContent="Copiar mensaje",2200) };
 document.fonts.ready.then(pintar); pintar();
+</script>
+<script>
+/* ================= Portada de inicio: NIP de 4 dígitos o huella; la sesión queda abierta hasta "Salir" ================= */
+(function(){
+  const $l=s=>document.querySelector(s), LS={g:k=>{try{return localStorage.getItem(k)}catch(e){return null}},s:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},r:k=>{try{localStorage.removeItem(k)}catch(e){}}};
+  const lock=$l("#lock"), SITIO="https://perfumes-puebla.netlify.app/";
+  const hash=async t=>{ const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("esencia-admin:"+t)); return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join(""); };
+  const b64=a=>btoa(String.fromCharCode(...new Uint8Array(a))), deb64=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
+  let nip="", modo=LS.g("ea_nip")?"entrar":"crear", primero="", fallos=0, esperaHasta=0;
+  const tit=$l("#lkTit"), msg=$l("#lkMsg"), puntos=$l("#lkPuntos");
+  function pintar(){ puntos.querySelectorAll("i").forEach((d,k)=>d.classList.toggle("on",k<nip.length)); }
+  function textos(){ tit.textContent=modo==="crear"?"Crea tu NIP de 4 dígitos":modo==="confirmar"?"Confirma tu NIP":"Escribe tu NIP";
+    $l("#lkOlvide").hidden=modo!=="entrar"; huellaBtn(); }
+  function huellaBtn(){ const b=$l("#lkHuella"); b.classList.toggle("vacio",!(modo==="entrar"&&LS.g("ea_huella")&&window.PublicKeyCredential)); }
+  function aviso(t,err){ msg.textContent=t||""; msg.classList.toggle("err",!!err); }
+  function mal(t){ puntos.classList.remove("mal"); void puntos.offsetWidth; puntos.classList.add("mal"); try{navigator.vibrate&&navigator.vibrate(120)}catch(e){} aviso(t,true); nip=""; setTimeout(pintar,250); }
+  function entrar(){ LS.s("ea_sesion","1"); lock.style.transition="opacity .45s"; lock.style.opacity="0";
+    setTimeout(()=>{ lock.hidden=true; lock.style.opacity=""; document.body.classList.remove("bloqueado"); },450); detener(); }
+  async function completo(){
+    if(modo==="crear"){ primero=nip; nip=""; modo="confirmar"; textos(); aviso(""); pintar(); return; }
+    if(modo==="confirmar"){
+      if(nip!==primero){ modo="crear"; primero=""; textos(); mal("No coinciden. Vuelve a crear tu NIP."); return; }
+      LS.s("ea_nip",await hash(nip)); nip=""; pintar(); modo="entrar"; textos();
+      if(window.PublicKeyCredential&&!LS.g("ea_huella")) ofrecerHuella(); else entrar(); return;
+    }
+    if(Date.now()<esperaHasta){ mal(`Espera ${Math.ceil((esperaHasta-Date.now())/1000)} s para intentar de nuevo.`); return; }
+    if(await hash(nip)===LS.g("ea_nip")){ fallos=0; nip=""; pintar(); aviso(""); entrar(); }
+    else { fallos++; if(fallos>=5){ esperaHasta=Date.now()+30000; fallos=0; mal("Demasiados intentos. Espera 30 segundos."); } else mal("NIP incorrecto"); }
+  }
+  $l("#lkTec").addEventListener("click",e=>{ const b=e.target.closest("[data-n]"); if(!b||nip.length>=4) return; nip+=b.dataset.n; pintar(); aviso(""); if(nip.length===4) setTimeout(completo,150); });
+  $l("#lkBorrar").onclick=()=>{ nip=nip.slice(0,-1); pintar(); };
+  document.addEventListener("keydown",e=>{ if(lock.hidden||$l("#lkPanel")) return; if(/^\d$/.test(e.key)&&nip.length<4){ nip+=e.key; pintar(); if(nip.length===4) setTimeout(completo,150); } else if(e.key==="Backspace"){ nip=nip.slice(0,-1); pintar(); } });
+  // ---- huella (la del propio teléfono, con WebAuthn) ----
+  function panel(html){ $l("#lkNip").classList.add("con-panel"); $l("#lkPanelBox").innerHTML=`<div class="lk-panel" id="lkPanel">${html}</div>`; }
+  function cerrarPanel(){ $l("#lkNip").classList.remove("con-panel"); $l("#lkPanelBox").innerHTML=""; }
+  function ofrecerHuella(){
+    panel(`<h2 style="font-size:1.25rem;margin:0">¿Entrar con tu huella?</h2><p>La próxima vez podrás abrir la administración con tu huella o el desbloqueo de tu teléfono, sin escribir el NIP.</p>
+      <button type="button" class="btn" id="lkSiH">Sí, activar huella</button><button type="button" class="lnk" id="lkNoH">Ahora no</button><p class="lk-msg" id="lkMsgP"></p>`);
+    $l("#lkNoH").onclick=()=>{ cerrarPanel(); entrar(); };
+    $l("#lkSiH").onclick=async()=>{
+      try{ const cred=await navigator.credentials.create({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),rp:{name:"Esencia Angelopolitana · Admin"},
+          user:{id:crypto.getRandomValues(new Uint8Array(16)),name:"admin",displayName:"Administración"},pubKeyCredParams:[{type:"public-key",alg:-7},{type:"public-key",alg:-257}],
+          authenticatorSelection:{authenticatorAttachment:"platform",userVerification:"required",residentKey:"preferred"},timeout:60000}});
+        LS.s("ea_huella",b64(cred.rawId)); cerrarPanel(); entrar();
+      }catch(x){ $l("#lkMsgP").textContent="No se pudo activar la huella en este teléfono. Puedes seguir usando tu NIP."; }
+    };
+  }
+  async function conHuella(){
+    try{ await navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),allowCredentials:[{type:"public-key",id:deb64(LS.g("ea_huella"))}],userVerification:"required",timeout:60000}});
+      entrar(); }catch(x){ aviso("No se reconoció la huella. Escribe tu NIP.",true); }
+  }
+  // ---- olvidé mi NIP: se comprueba la clave de tu hoja y creas uno nuevo ----
+  function olvide(){
+    panel(`<h2 style="font-size:1.25rem;margin:0">Crea un NIP nuevo</h2><p>Escribe la clave de tu hoja (la misma que usas en la app) para comprobar que eres tú.</p>
+      <input id="lkClave" autocomplete="off" autocapitalize="characters" placeholder="Clave de tu hoja"><button type="button" class="btn" id="lkVer">Comprobar</button>
+      <button type="button" class="lnk" id="lkVolver">Volver</button><p class="lk-msg" id="lkMsgP"></p>`);
+    $l("#lkVolver").onclick=cerrarPanel;
+    $l("#lkVer").onclick=async()=>{
+      const k=$l("#lkClave").value.trim(); if(!k){ $l("#lkMsgP").textContent="Escribe la clave."; return; }
+      $l("#lkVer").disabled=true; $l("#lkMsgP").textContent="Comprobando…";
+      let ok=false; try{ const r=await fetch(`${CATALOG_URL}?pedidos=1&clave=${encodeURIComponent(k)}&t=${Date.now()}`); const d=await r.json(); ok=!!(d&&d.ok!==false&&Array.isArray(d.pedidos)); }catch(x){}
+      $l("#lkVer").disabled=false;
+      if(!ok){ $l("#lkMsgP").textContent="La clave no es correcta (o no hay internet)."; return; }
+      LS.s("ea_clave_tarjetas",k.toUpperCase()); LS.r("ea_nip"); LS.r("ea_huella"); modo="crear"; nip=""; cerrarPanel(); textos(); aviso("Listo. Crea tu nuevo NIP.");
+    };
+  }
+  $l("#lkHuella").onclick=conHuella; $l("#lkOlvide").onclick=olvide;
+  // ---- salir ----
+  $l("#salir").onclick=()=>{ LS.r("ea_sesion"); nip=""; modo=LS.g("ea_nip")?"entrar":"crear"; cerrarPanel(); textos(); pintar(); aviso("");
+    document.body.classList.add("bloqueado"); lock.hidden=false; lock.scrollTop=0; iniciar(); };
+  // ---- vitrina con los perfumes top ----
+  let tops=[], idx=0, timer=null;
+  function urlFoto(f){ return /^https?:/i.test(f)?f:SITIO+String(f).replace(/^\.?\//,""); }
+  function armar(){
+    const v=$l("#lkVitrina"); v.querySelectorAll(".lk-it").forEach(x=>x.remove());
+    tops.forEach((t,k)=>{ const it=document.createElement("div"); it.className="lk-it"; it.dataset.k=k;
+      const base=urlFoto(t.f).replace(/\.(jpe?g|png|webp)$/i,"");
+      it.innerHTML=`<img alt="" decoding="async" src="${base}-rueda.png"><div class="refl"><img alt="" src="${base}-rueda.png"></div>`;
+      const im=it.querySelector("img"), rf=it.querySelector(".refl");
+      im.onerror=()=>{ im.onerror=null; im.src=urlFoto(t.f); im.classList.add("blanco"); rf.remove(); };
+      v.insertBefore(it,$l("#lkNom")); });
+    mover(true);
+  }
+  function mover(inicio){
+    const n=tops.length; if(!n) return;
+    document.querySelectorAll("#lkVitrina .lk-it").forEach(it=>{ let o=(+it.dataset.k-idx)%n; if(o>n/2) o-=n; if(o<-n/2) o+=n;
+      const a=Math.abs(o), x=o*68, sc=o===0?1:a===1?.6:.4;
+      it.style.transform=`translateX(calc(-50% + ${x}%)) scale(${sc})`; it.style.transformOrigin="50% 100%";
+      it.style.opacity=a===0?1:a===1?.5:0; it.style.filter=a===0?"none":"brightness(.6)"; it.style.zIndex=10-a;
+      if(inicio) it.style.transition="none"; else it.style.transition=""; });
+    const t=tops[idx]; $l("#lkNom").textContent=t?t.n:"";
+  }
+  function iniciar(){ detener(); if(tops.length>1) timer=setInterval(()=>{ idx=(idx+1)%tops.length; mover(); },2800); }
+  function detener(){ clearInterval(timer); timer=null; }
+  try{ tops=JSON.parse(LS.g("ea_lock_tops")||"[]")||[]; }catch(e){ tops=[]; }
+  if(tops.length) armar();
+  fetch(CATALOG_URL+"?t="+Date.now()).then(r=>r.json()).then(d=>{
+    const lista=(d&&(d.productos||d.perfumes))||[];
+    const nv=lista.filter(x=>Number(x.destacado)>0&&!x.agotado&&x.foto).sort((a,b)=>Number(a.destacado)-Number(b.destacado))
+      .slice(0,12).map(x=>({n:[x.marca,x.nombre].filter(Boolean).join(" "),f:x.foto}));
+    if(nv.length&&JSON.stringify(nv)!==JSON.stringify(tops)){ tops=nv; LS.s("ea_lock_tops",JSON.stringify(nv)); idx=0; armar(); }
+  }).catch(()=>{});
+  textos(); pintar(); if(!lock.hidden) iniciar();
+})();
 </script>
 </body></html>
