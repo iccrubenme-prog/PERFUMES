@@ -178,6 +178,27 @@ body.v-pedidos .form, body.v-pedidos .prev{display:none}
 .pd-acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .pd-acts .btn{padding:11px 10px;font-size:.88rem}
 .pd-acts .btn.line{background:transparent;border:1px solid var(--gold);color:var(--gold)}
+.pd-sec{border-top:1px solid var(--line);padding-top:12px;display:grid;gap:10px}
+.pd-sec h3{margin:0;font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
+.pd-wa{min-height:150px!important;font-size:.86rem!important;line-height:1.4}
+.pd-it{border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:grid;gap:8px;background:var(--panel)}
+.pd-it .t{display:flex;justify-content:space-between;gap:8px;font-size:.9rem}
+.pd-it .t small{color:var(--muted)}
+.pd-campos{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pd-campos label{display:grid;gap:4px;font-size:.74rem;color:var(--muted)}
+.pd-campos input{background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:9px 10px;color:var(--ink);font:inherit;font-size:.9rem;width:100%;min-width:0}
+.pd-campos label.pd-com{display:flex;align-items:center;gap:8px;font-size:.84rem;color:var(--ink);grid-column:1/-1}
+.pd-campos input[data-c="lote"]{text-transform:uppercase}
+.pd-campos .pd-com input[type=checkbox]{accent-color:var(--gold);width:18px;height:18px;padding:0;flex:none}
+.pd-campos .pd-com input[type=number]{width:74px;background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:7px 8px;color:var(--ink);font:inherit}
+.pd-com input:disabled{opacity:.4}
+.pd-gan{grid-column:1/-1;font-size:.78rem;color:var(--muted)}
+.pd-gan b{color:#9ED8B4}
+.pd-del{justify-self:start;border:0;background:none;color:#F0AFA6;text-decoration:underline;font-size:.82rem;cursor:pointer;padding:0}
+.pd-delbox{border:1px solid rgba(217,119,107,.5);background:rgba(217,119,107,.08);border-radius:12px;padding:12px;display:grid;gap:10px;font-size:.86rem}
+.pd-delbox .acts{display:flex;gap:8px;flex-wrap:wrap}
+.pd-delbox .si{border:0;background:#D9776B;color:#fff;border-radius:999px;padding:10px 16px;font-weight:700;cursor:pointer}
+.pd-delbox .no{border:1px solid var(--line);background:none;color:var(--ink);border-radius:999px;padding:10px 16px;cursor:pointer}
 .pd-mail{display:flex;gap:8px;align-items:flex-start;font-size:.84rem;line-height:1.35;color:var(--ink)}
 .pd-mail input{margin-top:2px;accent-color:var(--gold);width:16px;height:16px;flex:none}
 .pd-mail small{color:var(--muted)}
@@ -1200,6 +1221,24 @@ const PD={d:null,filtro:"activos",abierto:""};
 const PD_EST=["Por confirmar","Confirmado","Pagado","En preparación","En camino","Entregado","Cancelado"];
 const PD_TXT={"Por confirmar":"Pedido recibido","Confirmado":"Pedido confirmado","Pagado":"Pago recibido","En preparación":"Preparando tu pedido","En camino":"En camino","Entregado":"Entregado","Cancelado":"Cancelado"};
 const pdCls=e=>"s-"+String(e||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace("por confirmar","recibido").replace("en preparacion","preparacion").replace("en camino","camino");
+const pdNombre=p=>String(p.cliente||"").trim().split(/\s+/)[0]||"";
+const pdLista=p=>(p.items||[]).map(i=>`• ${i.marca&&!String(i.perfume).toLowerCase().startsWith(i.marca.toLowerCase())?i.marca+" ":""}${i.perfume}${i.cantidad>1?` (×${i.cantidad})`:""}`).join("\n")||"• Tu perfume";
+// mensaje de WhatsApp para cada etapa: nombre, perfumes, total y lo que el cliente necesita saber en ese momento
+function pdPlantilla(p,est,nota){
+  const n=pdNombre(p), hola=n?`¡Hola ${n}!`:"¡Hola!", L=pdLista(p), T=pzM(p.total), id=p.id, url=pdUrl(id);
+  const ef=/efectivo/i.test(p.pago||""), tr=/transfer/i.test(p.pago||""), tj=/tarjeta/i.test(p.pago||"");
+  const extra=nota?`\n\n${nota}`:"";
+  const M={
+    "Por confirmar":`${hola} 🖤 Gracias por tu pedido en Esencia Angelopolitana.\n\nPedido *${id}*:\n${L}\n\nTotal: *${T}* (${p.pago||"forma de pago por confirmar"})\n\nEstamos revisando existencia y en breve te confirmamos la fecha de entrega.${extra}\n\nSigue tu pedido aquí: ${url}`,
+    "Confirmado":`${hola} ✅ Tu pedido *${id}* está confirmado y tu perfume ya está apartado:\n${L}\n\nTotal: *${T}*.\n${tr?"En un momento te compartimos por aquí los datos para tu transferencia. Cuando pagues, mándanos tu comprobante 🙏":ef?`Pagas *${T}* en efectivo al recibir.`:tj?"En un momento te enviamos la liga para pagar con tarjeta.":""}${extra}\n\nSigue tu pedido: ${url}`,
+    "Pagado":`¡Gracias${n?" "+n:""}! 💳 Recibimos tu pago de *${T}* del pedido *${id}*:\n${L}\n\nTe avisamos en cuanto vaya en camino.${extra}\n\nSigue tu pedido: ${url}`,
+    "En preparación":`${hola} 📦 Tu pedido *${id}* ya está en preparación. Lo recibimos sellado de fábrica y revisamos sello y lote de:\n${L}${extra}\n\nPronto te confirmamos el día de entrega. Síguelo aquí: ${url}`,
+    "En camino":`${hola} 🚚 Tu pedido *${id}* va en camino${p.colonia?` a ${p.colonia}`:""}${p.horario?`, en tu horario ${p.horario}`:""}:\n${L}\n${ef?`\nRecuerda tener *${T}* en efectivo al recibir 🙏\n`:""}${extra}\n¿Habrá alguien para recibirlo? Si necesitas cambiar algo, respóndenos por aquí.\n\nSigue tu pedido: ${url}`,
+    "Entregado":`¡Gracias${n?" "+n:""}! 🖤 Tu pedido *${id}* fue entregado:\n${L}\n\nQue lo disfrutes. Tip: guárdalo en su caja, lejos del sol y del calor, para que dure más.${extra}\n\nSi te gustó tu experiencia, nos ayudas muchísimo con una reseña ⭐\nhttps://g.page/r/CUFdHt8H51XbEBM/review`,
+    "Cancelado":`Hola${n?" "+n:""}, tu pedido *${id}* quedó cancelado:\n${L}${extra}\n\nSi fue un error o quieres otro perfume, aquí estamos 🖤\nhttps://perfumes-puebla.netlify.app/`
+  };
+  return M[est]||M["Por confirmar"];
+}
 const pdUrl=id=>`https://perfumes-puebla.netlify.app/#pedido=${encodeURIComponent(id)}`;
 function pdCargar(){
   PD.cargado=true;
@@ -1215,6 +1254,15 @@ function pdCargar(){
     .finally(()=>{ $("#pdRecargar").disabled=false; });
 }
 $("#pdRecargar").onclick=pdCargar;
+function pdGanancias(){ const p=PD.d&&PD.d.pedidos.find(x=>x.id===PD.abierto); if(!p) return;
+  document.querySelectorAll(".pd-it").forEach(el=>{ const i=p.items[+el.dataset.k], v=c=>el.querySelector(`[data-c="${c}"]`);
+    const cr=Number(String(v("costoReal").value).replace(/[$,\s]/g,""))||i.costoEst||0, pct=v("comision").checked?(Number(v("pct").value)||0):0;
+    v("pct").disabled=!v("comision").checked;
+    if(!cr){ el.querySelector("[data-gan]").textContent=""; return; }
+    const g=i.precio*i.cantidad-cr*i.cantidad, com=Math.max(0,Math.round(g*pct/100));
+    el.querySelector("[data-gan]").innerHTML=`Ganancia ${pzM(g)}${pct?` · comisión ${pzM(com)}`:""} · te queda <b>${pzM(g-com)}</b>${String(v("costoReal").value).trim()?"":" (con costo estimado)"}`; }); }
+$("#pdList").addEventListener("input",e=>{ if(e.target.closest(".pd-it")) pdGanancias(); if(e.target.id==="pdNota"&&$("#pdWa")){ const p=PD.d.pedidos.find(x=>x.id===PD.abierto); if(p) $("#pdWa").value=pdPlantilla(p,PD.sel||p.estatus,e.target.value.trim()); } });
+$("#pdList").addEventListener("change",e=>{ if(e.target.closest(".pd-it")) pdGanancias(); });
 $("#pdBusca").addEventListener("input",pdPintar);
 document.querySelectorAll("#vPedidos .pz-chips button").forEach(b=>b.onclick=()=>{ PD.filtro=b.dataset.f; document.querySelectorAll("#vPedidos .pz-chips button").forEach(x=>x.setAttribute("aria-pressed",x===b)); pdPintar(); });
 function pdHora(t){ const d=new Date(t); return isNaN(d)?"":`${d.getDate()} ${MES3[d.getMonth()]} · ${d.toLocaleTimeString("es-MX",{hour:"2-digit",minute:"2-digit"})}`; }
@@ -1235,17 +1283,66 @@ function pdPintar(){
         <label class="hint" for="pdNota">Mensaje para el cliente (opcional, lo ve en la página)</label>
         <textarea id="pdNota" maxlength="300" placeholder="Ej. Te lo entregamos el viernes entre 4 y 6 pm.">${esc(p.nota||"")}</textarea>
         <label class="pd-mail"><input type="checkbox" id="pdMail" ${p.correo?"checked":"disabled"}> <span>${p.correo?`Enviarle correo con el nuevo estatus <small>(${esc(p.correo)})</small>`:"Este pedido no tiene correo: avísale por WhatsApp"}</span></label>
-        <div class="pd-acts"><button type="button" class="btn" data-guardar="${esc(p.id)}">Guardar</button><button type="button" class="btn line" data-avisar="${esc(p.id)}">Avisar por WhatsApp</button></div>
+        <div class="pd-acts"><button type="button" class="btn" data-guardar="${esc(p.id)}">Guardar estatus</button></div>
         <p class="pd-ok" id="pdOk"></p>
+        <div class="pd-sec"><h3>Mensaje de WhatsApp</h3>
+          <p class="hint" style="margin:0">Se arma solo con el estatus elegido, su nombre y sus perfumes. Puedes editarlo antes de enviarlo.</p>
+          <textarea id="pdWa" class="pd-wa">${esc(pdPlantilla(p,est,p.nota||""))}</textarea>
+          <div class="pd-acts"><button type="button" class="btn line" data-avisar="${esc(p.id)}">Enviar por WhatsApp</button><button type="button" class="btn line" data-copiar="1">Copiar mensaje</button></div>
+        </div>
+        <div class="pd-sec"><h3>Datos de compra</h3>
+          ${(p.items||[]).map((i,k)=>`<div class="pd-it" data-k="${k}">
+            <div class="t"><b>${esc(i.perfume)}${i.cantidad>1?` ×${i.cantidad}`:""}</b><small>Venta ${pzM(i.precio*i.cantidad)}</small></div>
+            <div class="pd-campos">
+              <label>Costo real por pieza<input inputmode="decimal" data-c="costoReal" value="${i.costoReal===""?"":esc(i.costoReal)}" placeholder="Estimado ${i.costoEst?pzM(i.costoEst):"—"}"></label>
+              <label>Lote<input data-c="lote" value="${esc(i.lote||"")}" placeholder="Ej. 3K01" autocapitalize="characters"></label>
+              <label>Fecha de fabricación<input data-c="fab" value="${esc(i.fab||"")}" placeholder="MM/AAAA" inputmode="numeric" maxlength="7"></label>
+              <label class="pd-com"><input type="checkbox" data-c="comision" ${i.pct===""||Number(i.pct)>0?"checked":""}> <span>Lleva comisión por venta</span> <input type="number" data-c="pct" min="0" max="100" step="1" value="${i.pct===""?12:Math.round(Number(i.pct)*100)||12}" ${i.pct!==""&&Number(i.pct)===0?"disabled":""}>%</label>
+              <div class="pd-gan" data-gan></div>
+            </div></div>`).join("")||`<p class="hint">Sin perfumes en Pedido_Detalle.</p>`}
+          ${(p.items||[]).length?`<div class="pd-acts"><button type="button" class="btn" data-detalle="${esc(p.id)}">Guardar datos de compra</button></div><p class="pd-ok" id="pdOkDet"></p>`:""}
+        </div>
+        <div class="pd-sec"><button type="button" class="pd-del" data-del="${esc(p.id)}">Eliminar pedido</button><div id="pdDelBox"></div></div>
         ${(p.historial||[]).length?`<ul class="pd-hist">${p.historial.slice().reverse().map(h=>`<li><b>${esc(h.estatus)}</b> · ${pdHora(h.t)}</li>`).join("")}</ul>`:""}
       </div>`:""}
     </div>`; }).join("")||`<p class="hint">No hay pedidos en este filtro.</p>`;
+  pdGanancias();
 }
 $("#pdList").addEventListener("click",async e=>{
   const a=e.target.closest("[data-abrir]");
   if(a){ PD.abierto=PD.abierto===a.dataset.abrir?"":a.dataset.abrir; PD.sel=null; pdPintar(); return; }
   const es=e.target.closest("[data-est]");
-  if(es){ es.parentElement.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===es)); PD.sel=es.dataset.est; return; }
+  if(es){ es.parentElement.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===es)); PD.sel=es.dataset.est;
+    const p=PD.d.pedidos.find(x=>x.id===PD.abierto); if(p&&$("#pdWa")) $("#pdWa").value=pdPlantilla(p,PD.sel,$("#pdNota").value.trim()); return; }
+  if(e.target.closest("[data-copiar]")){ const t=$("#pdWa").value; try{ await navigator.clipboard.writeText(t); $("#pdOk").textContent="Mensaje copiado ✓"; }catch(x){ $("#pdWa").select(); document.execCommand&&document.execCommand("copy"); $("#pdOk").textContent="Mensaje copiado ✓"; } return; }
+  const dt=e.target.closest("[data-detalle]");
+  if(dt){
+    const p=PD.d.pedidos.find(x=>x.id===dt.dataset.detalle); if(!p) return;
+    const k=lsGet("ea_clave_tarjetas"); if(!k){ $("#pdOkDet").textContent="Primero guarda la clave de tu hoja."; return; }
+    const items=[...document.querySelectorAll(".pd-it")].map(el=>{ const i=p.items[+el.dataset.k], v=c=>el.querySelector(`[data-c="${c}"]`);
+      return {fila:i.fila,pid:i.pid,costoReal:v("costoReal").value.trim(),lote:v("lote").value.trim().toUpperCase(),fab:v("fab").value.trim(),comision:v("comision").checked,pct:Number(v("pct").value)||0}; });
+    const malo=items.find(i=>i.fab&&!/^(0[1-9]|1[0-2])\/20\d\d$/.test(i.fab));
+    if(malo){ $("#pdOkDet").textContent="Fecha de fabricación como MM/AAAA, por ejemplo 03/2026."; return; }
+    dt.disabled=true; dt.textContent="Guardando…";
+    let d=null; try{ const r=await fetch(CATALOG_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({tipo:"detalle",clave:k,id:p.id,items})}); d=await r.json(); }catch(x){ d={ok:false,error:"red"}; }
+    dt.disabled=false; dt.textContent="Guardar datos de compra";
+    if(d&&d.ok){ items.forEach((x,j)=>{ const i=p.items[j]; i.costoReal=x.costoReal===""?"":Number(x.costoReal.replace(/[$,\s]/g,""))||""; i.lote=x.lote; i.fab=x.fab; i.pct=x.comision?x.pct/100:0; });
+      lsSet("ea_pedidos_seg",JSON.stringify(PD.d)); $("#pdOkDet").textContent=`Guardado en Pedido_Detalle ✓ (${d.guardados} perfume${d.guardados===1?"":"s"})`; }
+    else $("#pdOkDet").textContent=d&&d.error==="clave"?"La clave no coincide.":d&&d.error==="red"?"No me pude conectar. Revisa tu internet.":"Tu hoja aún no acepta estos datos: publica la nueva versión del script.";
+    return;
+  }
+  const del=e.target.closest("[data-del]");
+  if(del){ $("#pdDelBox").innerHTML=`<div class="pd-delbox"><b>¿Eliminar el pedido ${esc(del.dataset.del)}?</b><span>Se borra de la hoja Pedidos junto con sus perfumes en Pedido_Detalle. No se puede deshacer. Si solo no se concretó, mejor márcalo como Cancelado.</span>
+      <div class="acts"><button type="button" class="si" data-delsi="${esc(del.dataset.del)}">Sí, eliminar</button><button type="button" class="no" data-delno="1">No</button></div><p class="pd-ok" id="pdDelMsg"></p></div>`; del.hidden=true; return; }
+  if(e.target.closest("[data-delno]")){ $("#pdDelBox").innerHTML=""; document.querySelector("[data-del]").hidden=false; return; }
+  const ds=e.target.closest("[data-delsi]");
+  if(ds){
+    const k=lsGet("ea_clave_tarjetas"), id=ds.dataset.delsi; ds.disabled=true; ds.textContent="Eliminando…";
+    let d=null; try{ const r=await fetch(CATALOG_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({tipo:"eliminar",clave:k,id})}); d=await r.json(); }catch(x){ d={ok:false,error:"red"}; }
+    if(d&&d.ok){ PD.d.pedidos=PD.d.pedidos.filter(x=>x.id!==id); PD.abierto=""; lsSet("ea_pedidos_seg",JSON.stringify(PD.d)); pdPintar(); $("#pdInfo").textContent=`Pedido ${id} eliminado de la hoja.`; }
+    else { ds.disabled=false; ds.textContent="Sí, eliminar"; $("#pdDelMsg").textContent=d&&d.error==="clave"?"La clave no coincide.":d&&d.error==="red"?"No me pude conectar.":"No se pudo eliminar: publica la nueva versión del script."; }
+    return;
+  }
   const g=e.target.closest("[data-guardar]");
   if(g){
     const p=PD.d.pedidos.find(x=>x.id===g.dataset.guardar); if(!p) return;
@@ -1265,7 +1362,7 @@ $("#pdList").addEventListener("click",async e=>{
     const est=PD.sel||p.estatus||"Por confirmar", nombre=String(p.cliente||"").split(/\s+/)[0];
     const tel=String(p.telefono||"").replace(/\D/g,""), num=tel.length===10?"52"+tel:tel;
     const nota=$("#pdNota").value.trim();
-    const txt=`¡Hola${nombre?" "+nombre:""}! 🖤 Tu pedido ${p.id} ahora está: *${PD_TXT[est]||est}*.${nota?"\n\n"+nota:""}\n\nPuedes seguirlo aquí (con los últimos 4 dígitos de tu teléfono):\n${pdUrl(p.id)}`;
+    const txt=($("#pdWa")&&$("#pdWa").value.trim())||pdPlantilla(p,est,nota);
     const l=document.createElement("a"); l.href=`https://wa.me/${num}?text=${encodeURIComponent(txt)}`; l.target="_blank"; l.rel="noopener"; document.body.appendChild(l); l.click(); l.remove();
   }
 });
