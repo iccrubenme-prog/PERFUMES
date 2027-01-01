@@ -183,6 +183,19 @@ body.v-pedidos .form, body.v-pedidos .prev{display:none}
 .auto-vivo{display:inline-flex;align-items:center;gap:6px;font-size:.74rem;color:var(--muted)}
 .auto-vivo::before{content:"";width:7px;height:7px;border-radius:50%;background:#6FBF8E;animation:autoVivo 2s infinite}
 @keyframes autoVivo{50%{opacity:.35}}
+.pd-prods{grid-column:1/-1;display:grid;gap:8px;margin-top:8px;padding-top:10px;border-top:1px solid var(--line)}
+.pd-prod{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center}
+.pd-th{display:block;width:52px;height:60px;border-radius:10px;background:#fff;overflow:hidden;flex:none}
+.pd-th img{width:100%;height:100%;object-fit:contain;display:block}
+.pd-th.mini{width:40px;height:46px;border-radius:8px}
+.pd-th.sin{background:var(--panel) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23C9A96E' stroke-width='1.4'%3E%3Crect x='7' y='8' width='10' height='13' rx='2'/%3E%3Cpath d='M10 8V5h4v3'/%3E%3C/svg%3E") center/50% no-repeat;border:1px solid var(--line)}
+.pd-pn{display:grid;gap:2px;min-width:0}
+.pd-pn b{font-size:.92rem;line-height:1.25}
+.pd-pn small{color:var(--muted);font-size:.76rem}
+.pd-prod strong{font-size:.92rem;white-space:nowrap}
+.pd-it .t{align-items:center}
+.pd-it .t .pd-th{margin-right:2px}
+.pd-it .t b{flex:1}
 .pd-sec{border-top:1px solid var(--line);padding-top:12px;display:grid;gap:10px}
 .pd-sec h3{margin:0;font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
 .pd-wa{min-height:150px!important;font-size:.86rem!important;line-height:1.4}
@@ -1387,6 +1400,9 @@ function pdPlantilla(p,est,nota){
   };
   return M[est]||M["Por confirmar"];
 }
+const pdNomItem=i=>{ const n=String(i.perfume||"").trim(), m=String(i.marca||"").trim(); return m&&!n.toLowerCase().startsWith(m.toLowerCase())?m+" "+n:n; };
+const pdFoto=(i,mini)=>i.foto?`<span class="pd-th${mini?" mini":""}"><img src="${esc(i.foto)}" alt="" loading="lazy" decoding="async" onerror="this.parentNode.classList.add('sin');this.remove()"></span>`
+  :`<span class="pd-th sin${mini?" mini":""}"></span>`;
 const pdUrl=id=>`https://perfumes-puebla.netlify.app/#pedido=${encodeURIComponent(id)}`;
 function pdCargar(sil){
   sil=sil===true; PD.cargado=true;
@@ -1437,7 +1453,8 @@ function pdPintar(){
     const ab=PD.abierto===p.id, est=p.estatus||"Por confirmar";
     return `<div class="pd-row" data-id="${esc(p.id)}">
       <button type="button" class="pd-sum" data-abrir="${esc(p.id)}" aria-expanded="${ab}"><b>${esc(p.id)} · ${esc(p.cliente||"—")}</b><span class="pd-st ${pdCls(est)}">${esc(est)}</span>
-        <small>${esc(p.fecha||"")} · ${pzM(p.total)}${p.pago?" · "+esc(p.pago):""}</small></button>
+        <small>${esc(p.fecha||"")} · ${pzM(p.total)}${p.pago?" · "+esc(p.pago):""}</small>
+        ${(p.items||[]).length?`<span class="pd-prods">${p.items.map(i=>`<span class="pd-prod">${pdFoto(i)}<span class="pd-pn"><b>${esc(pdNomItem(i))}</b><small>${esc([[i.conc,i.ml?i.ml+" ml":""].filter(Boolean).join(", "),i.cantidad>1?i.cantidad+" piezas":""].filter(Boolean).join(" · "))}</small></span><strong>${pzM(i.precio*i.cantidad)}</strong></span>`).join("")}</span>`:""}</button>
       ${ab?`<div class="pd-det">
         <div class="pd-pasos" role="group" aria-label="Estatus">${PD_EST.map(e=>`<button type="button" data-est="${esc(e)}" class="${e==="Cancelado"?"cancel":""}" aria-pressed="${e===est}">${esc(e)}</button>`).join("")}</div>
         <label class="hint" for="pdNota">Mensaje para el cliente · se llena solo con cada estatus; puedes editarlo. Lo ve en la página y en su correo.</label>
@@ -1447,7 +1464,7 @@ function pdPintar(){
         <p class="pd-ok" id="pdOk"></p>
         <div class="pd-sec"><h3>Datos de compra</h3>
           ${(p.items||[]).map((i,k)=>`<div class="pd-it" data-k="${k}">
-            <div class="t"><b>${esc(i.perfume)}${i.cantidad>1?` ×${i.cantidad}`:""}</b><small>Venta ${pzM(i.precio*i.cantidad)}</small></div>
+            <div class="t">${pdFoto(i,true)}<b>${esc(pdNomItem(i))}${i.cantidad>1?` ×${i.cantidad}`:""}</b><small>Venta ${pzM(i.precio*i.cantidad)}</small></div>
             <div class="pd-campos">
               <label>Costo real por pieza<input inputmode="decimal" data-dinero data-c="costoReal" value="${i.costoReal===""?"":esc(dineroTexto(i.costoReal,true))}" placeholder="Estimado ${i.costoEst?pzM(i.costoEst):"—"}"></label>
               <label>Lote<input data-c="lote" value="${esc(i.lote||"")}" placeholder="Ej. 3K01" autocapitalize="characters"></label>
