@@ -206,6 +206,24 @@ body.v-finanzas .form, body.v-finanzas .prev, body.v-perfumes .form, body.v-perf
 .fn-barra{height:8px;border-radius:6px;background:var(--panel);overflow:hidden;margin-top:4px}
 .fn-barra i{display:block;height:100%;background:linear-gradient(90deg,#8E6A2E,#E8CE96)}
 .fn-nota{font-size:.78rem;color:var(--muted);margin:0}
+.dd-nativo{position:absolute!important;width:1px!important;height:1px!important;opacity:0;pointer-events:none;overflow:hidden}
+.dd-btn{display:inline-flex;align-items:center;justify-content:space-between;gap:12px;background:var(--panel2);border:1px solid rgba(201,169,110,.35);border-radius:999px;padding:7px 14px 7px 18px;color:var(--ink);font:inherit;font-size:.92rem;font-weight:600;cursor:pointer;min-height:46px;text-align:left}
+.dd-btn:hover,.dd-btn:focus-visible{border-color:var(--gold);outline:none}
+.dd-btn small{display:block;font-size:.6rem;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);font-weight:800;margin-bottom:1px}
+.dd-btn svg{flex:none;color:var(--gold)}
+.pz-top .dd-btn{margin-left:auto}
+.dd-capa{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center;opacity:0;transition:opacity .18s}
+.dd-capa.on{opacity:1}
+.dd-hoja{width:min(520px,100%);background:#161519;border:1px solid rgba(201,169,110,.3);border-bottom:0;border-radius:24px 24px 0 0;padding:8px 10px calc(16px + env(safe-area-inset-bottom));transform:translateY(24px);transition:transform .2s;max-height:80vh;overflow:auto;box-shadow:0 -12px 40px rgba(0,0,0,.5)}
+.dd-capa.on .dd-hoja{transform:none}
+.dd-hoja::before{content:"";display:block;width:42px;height:4px;border-radius:4px;background:rgba(255,255,255,.18);margin:4px auto 6px}
+@media (min-width:720px){ .dd-capa{align-items:center} .dd-hoja{border-radius:22px;border-bottom:1px solid rgba(201,169,110,.3);width:min(420px,92vw)} .dd-hoja::before{display:none} }
+.dd-tit{font-size:.7rem;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);font-weight:800;padding:10px 14px 8px}
+.dd-hoja button{display:flex;width:100%;align-items:center;justify-content:space-between;gap:12px;background:none;border:0;border-radius:14px;color:var(--ink);font:inherit;font-size:1rem;padding:14px;cursor:pointer;text-align:left}
+.dd-hoja button:hover{background:rgba(255,255,255,.04)}
+.dd-hoja button[aria-selected="true"]{background:rgba(201,169,110,.14);color:#E8CE96;font-weight:700}
+.dd-hoja button i{flex:none;width:20px;height:20px;border-radius:50%;border:2px solid rgba(255,255,255,.22)}
+.dd-hoja button[aria-selected="true"] i{border-color:var(--gold);background:radial-gradient(circle,var(--gold) 0 42%,transparent 47%)}
 .fn-cal-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .fn-cal-top h3{margin:0;font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
 .fn-cal-nav{display:flex;align-items:center;gap:6px}
@@ -1257,10 +1275,10 @@ const pzArriba=p=>{ const r=pzRefTienda(p), v=p.publicado||p.precio; return !!(r
 function pzFuente(p){
   const e=String(p.estado||"").trim();
   if(/^(agotado|error)/i.test(e)||pzArriba(p)) return "no";
-  return /ufra/i.test(e)?"ufra":/imperio/i.test(e)?"imperio":/magna/i.test(e)?"magna":"amora";
+  return provDeEstado(e);
 }
 // De dónde es el último costo de uno no disponible (solo informativo)
-const pzUltima=p=>{ const e=String(p.estado||""); return /ufra/i.test(e)?"UFRA":/imperio/i.test(e)?"Imperio":/magna/i.test(e)?"Magna":/^error/i.test(e)?"":"Amora"; };
+const pzUltima=p=>{ const e=String(p.estado||""); return /^\s*error/i.test(e)?"":PROV_N[provDeEstado(e)]; };
 const pzProv=p=>({amora:"Amora",magna:"Magna",imperio:"Imperio",ufra:"UFRA"})[pzFuente(p)]||"";
 const pzDisp=p=>pzFuente(p)!=="no";
 const pzTope=p=>p.costo&&pzDisp(p)?Math.min(p.costo,pzMax(p)):pzMax(p);             // lo más que te conviene pagar en un live
@@ -1433,6 +1451,23 @@ function pzCalc(){
   else if(p.costo&&disp&&total>=p.costo*0.98) ver.innerHTML=pzVeredicto("igual","Casi igual que en "+prov,[`La diferencia es de ${pzM(Math.abs(p.costo-total))}. Solo conviene si quieres tenerlo ya en tu inventario.`,...pzLineasGanancia(venta,total)]);
   else ver.innerHTML=pzVeredicto("si","Te conviene",[p.costo&&disp?`Te ahorras <strong>${pzM(p.costo-total)}</strong> contra ${prov} (${pzP(1-total/p.costo)} menos).`:(pzArriba(p)?"Con este precio sí ganas tu mínimo, pero en tu página sale agotado porque tu precio no queda abajo de la tienda: baja «Tu costo» en la hoja si lo compras.":"Ni Amora, Magna, Imperio ni UFRA lo tienen y con este precio sí ganas tu mínimo: es buena oportunidad para tenerlo."),...pzLineasGanancia(venta,total)]);
 }
+/* ================= Menús desplegables con el diseño de la app (reemplazan el menú blanco del teléfono) ================= */
+function ddMejorar(sel,titulo){
+  if(!sel||sel.dataset.dd) return; sel.dataset.dd="1"; sel.classList.add("dd-nativo"); sel.tabIndex=-1;
+  const b=document.createElement("button"); b.type="button"; b.className="dd-btn"; b.setAttribute("aria-haspopup","listbox");
+  const pint=()=>{ const o=sel.options[sel.selectedIndex]; b.innerHTML=`<span><small>${esc(titulo)}</small>${esc(o?o.text:"")}</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>`; };
+  pint(); sel.after(b); sel.addEventListener("change",pint);
+  b.onclick=()=>{
+    const capa=document.createElement("div"); capa.className="dd-capa";
+    capa.innerHTML=`<div class="dd-hoja" role="listbox" aria-label="${esc(titulo)}"><div class="dd-tit">${esc(titulo)}</div>${[...sel.options].map((o,i)=>`<button type="button" role="option" data-i="${i}" aria-selected="${i===sel.selectedIndex}">${esc(o.text)}<i></i></button>`).join("")}</div>`;
+    document.body.appendChild(capa); requestAnimationFrame(()=>capa.classList.add("on"));
+    const cerrar=()=>{ capa.classList.remove("on"); document.removeEventListener("keydown",tecla); setTimeout(()=>capa.remove(),200); b.focus(); };
+    const tecla=e=>{ if(e.key==="Escape") cerrar(); }; document.addEventListener("keydown",tecla);
+    capa.onclick=e=>{ const x=e.target.closest("[data-i]"); if(x){ sel.selectedIndex=+x.dataset.i; sel.dispatchEvent(new Event("change",{bubbles:true})); pint(); cerrar(); } else if(e.target===capa) cerrar(); };
+    const s=capa.querySelector('[aria-selected="true"]'); if(s) s.focus();
+  };
+}
+ddMejorar($("#pfOrden"),"Ordenar por"); ddMejorar($("#pzOrden"),"Ordenar por");
 /* ================= Vista "Carritos" ================= */
 const CR={d:null,filtro:"abierto"};
 const DIA=86400000;
@@ -1621,12 +1656,19 @@ $("#pfRecargar").onclick=pfCargar;
 $("#pfBusca").addEventListener("input",()=>pfPintar());
 $("#pfOrden").addEventListener("change",()=>pfPintar());
 document.querySelectorAll("#pfFiltro button").forEach(b=>b.onclick=()=>{ PF.filtro=b.dataset.f; document.querySelectorAll("#pfFiltro button").forEach(x=>x.setAttribute("aria-pressed",x===b)); pfPintar(); });
+/* Proveedor del estado: primero "precio de X"; si no, la primera tienda que aparece */
+function provDeEstado(e){ e=String(e||""); const m=e.match(/precio de (amora|magna|imperio|ufra)/i); if(m) return m[1].toLowerCase();
+  const c=[["amora",e.search(/amora/i)],["magna",e.search(/magna/i)],["imperio",e.search(/imperio/i)],["ufra",e.search(/ufra/i)]].filter(x=>x[1]>=0).sort((a,b)=>a[1]-b[1]);
+  return c.length?c[0][0]:"amora"; }
+const PROV_N={amora:"Amora",magna:"Magna",imperio:"Imperio",ufra:"UFRA"};
+function pfEstCorto(i){ if(i.arriba) return "Agotado · arriba de tienda"; if(/^\s*error/i.test(i.est)) return "Error al leer precio"; if(i.agotado) return "Agotado";
+  return "Disponible · "+PROV_N[provDeEstado(i.est)]; }
 function pfInfo(f){
   const costo=pfNum(pfV(f,"Tu costo")), precio=pfNum(pfV(f,"Tu precio")), ref=pfNum(pfV(f,"Referencia tienda (manual)"))||pfNum(pfV(f,"Referencia"));
   const est=String(pfV(f,"Estado Amora")||pfV(f,"Estado")||"").trim(), regla=String(pfV(f,"Regla")||"").trim();
   const act=pfV(f,"Última actualización"), gd=precio&&costo?precio-costo:0;
   return {costo,precio,ref,est,regla,gd,gp:costo&&precio?precio/costo-1:NaN,bajo:ref&&precio?1-precio/ref:NaN,act:typeof act==="number"?act:(Date.parse(act)||0),
-    agotado:/agotad|no disp|no encontr|error|sin exist/i.test(est)||!!(ref&&precio&&precio>=ref)};
+    arriba:!!(ref&&precio&&precio>=ref), agotado:/^\s*(agotado|error)/i.test(est)||!!(ref&&precio&&precio>=ref)};
 }
 function pfPintar(){
   const d=PF.d; if(!d) return;
@@ -1647,8 +1689,8 @@ function pfPintar(){
   $("#pfList").innerHTML=l.map(({f,i})=>{ const ab=PF.abierto===f._fila;
     return `<div class="pf-card"><button type="button" class="pf-sum" data-pf="${f._fila}" aria-expanded="${ab}">${pdFoto({foto:f._foto})}
       <span><b>${esc(pfV(f,"Perfume"))}</b>
-      <span class="pf-datos"><span>Costo <em>${i.costo?pzM(i.costo):"—"}</em></span><span>Tu precio <em>${i.precio?pzM(i.precio):"—"}</em></span><span>Ganas <em style="color:#9ED8B4">${i.gd?pzM(i.gd):"—"}</em> (${pct(i.gp)})</span>${i.ref?`<span>Tienda <em>${pzM(i.ref)}</em> · ${pct(i.bajo)} abajo</span>`:""}</span>
-      <span class="pf-tags">${i.ref&&i.precio&&i.precio>=i.ref?`<span class="pf-tag mal">Arriba de la tienda · se publica agotado</span>`:""}${i.regla?`<span class="pf-tag ${/revisar/i.test(i.regla)?"mal":"ok"}">${esc(i.regla)}</span>`:""}${i.est?`<span class="pf-tag ${i.agotado?"mal":"gris"}">${esc(i.est)}</span>`:""}</span></span></button>
+      <span class="pf-datos"><span>Costo <em>${i.costo?pzM(i.costo):"—"}</em></span><span>Tu precio <em>${i.precio?pzM(i.precio):"—"}</em></span><span>Ganas <em style="color:#9ED8B4">${i.gd?pzM(i.gd):"—"}</em> (${pct(i.gp)})</span>${i.ref?`<span>Tienda <em>${pzM(i.ref)}</em> · ${i.bajo<0?`<span style="color:#F0AFA6">${pct(-i.bajo)} arriba</span>`:i.bajo===0?`<span style="color:#F0AFA6">igual</span>`:pct(i.bajo)+" abajo"}</span>`:""}</span>
+      <span class="pf-tags">${i.regla?`<span class="pf-tag ${/revisar/i.test(i.regla)?"mal":"ok"}">${esc(i.regla)}</span>`:""}<span class="pf-tag ${i.agotado?"mal":"ok"}" title="${esc(i.est)}">${esc(pfEstCorto(i))}</span></span></span></button>
       ${ab?pfDetalle(f,i):""}</div>`; }).join("")||`<p class="hint">Nada con ese filtro.</p>`;
 }
 function pfDetalle(f,i){
