@@ -206,6 +206,25 @@ body.v-finanzas .form, body.v-finanzas .prev, body.v-perfumes .form, body.v-perf
 .fn-barra{height:8px;border-radius:6px;background:var(--panel);overflow:hidden;margin-top:4px}
 .fn-barra i{display:block;height:100%;background:linear-gradient(90deg,#8E6A2E,#E8CE96)}
 .fn-nota{font-size:.78rem;color:var(--muted);margin:0}
+.fn-cal-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.fn-cal-top h3{margin:0;font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
+.fn-cal-nav{display:flex;align-items:center;gap:6px}
+.fn-cal-nav b{font-size:1.1rem;min-width:52px;text-align:center;font-variant-numeric:tabular-nums}
+.fn-cal-nav button{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--panel2);color:var(--ink,#fff);font-size:1.1rem;cursor:pointer}
+.fn-cal-nav button:disabled{opacity:.35;cursor:default}
+.fn-cal-tot{font-size:.84rem;color:var(--muted);margin:6px 0 10px}
+.fn-cal-tot b{color:var(--gold)} .fn-cal-tot i{font-style:normal;color:#9ED8B4;font-weight:700}
+.fn-cal{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+@media (min-width:720px){ .fn-cal{grid-template-columns:repeat(4,minmax(0,1fr))} }
+.fn-mes{border:1px solid var(--line);background:var(--panel2);border-radius:14px;padding:10px;display:grid;gap:2px;text-align:left;color:inherit;font:inherit;cursor:pointer;min-height:64px;align-content:start}
+.fn-mes small{font-size:.66rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.fn-mes b{font-size:1rem;color:var(--gold);font-variant-numeric:tabular-nums}
+.fn-mes .n{font-size:.8rem;color:#9ED8B4;font-weight:700;font-variant-numeric:tabular-nums}
+.fn-mes .n.mal{color:#F0AFA6}
+.fn-mes .p{font-size:.7rem;color:var(--muted)}
+.fn-mes.vacio{opacity:.45;cursor:default}
+.fn-mes.hoy{border-color:rgba(232,206,150,.45)}
+.fn-mes[aria-pressed="true"]{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset;background:rgba(201,168,106,.12)}
 .pf-card{border:1px solid var(--line);background:var(--panel2);border-radius:14px;overflow:hidden}
 .pf-sum{width:100%;display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center;text-align:left;background:none;border:0;color:var(--ink);padding:12px 14px;cursor:pointer}
 .pf-sum b{font-size:.95rem;line-height:1.25;display:block}
@@ -490,7 +509,7 @@ header .salir svg{width:15px;height:15px;color:inherit}
       <div class="pz-top"><h2>Reporte financiero</h2><button type="button" class="pk-ico" id="fnRecargar" aria-label="Actualizar" title="Actualizar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button></div>
       <div class="pz-chips" id="fnPeriodo" role="group" aria-label="Periodo">
         <button type="button" data-p="30" aria-pressed="true">30 días</button><button type="button" data-p="mes" aria-pressed="false">Este mes</button><button type="button" data-p="pasado" aria-pressed="false">Mes pasado</button>
-        <button type="button" data-p="anio" aria-pressed="false">Este año</button><button type="button" data-p="todo" aria-pressed="false">Todo</button>
+        <button type="button" data-p="anio" aria-pressed="false" id="fnChipAnio">Este año</button><button type="button" data-p="anioPasado" aria-pressed="false" id="fnChipAnioP">Año pasado</button><button type="button" data-p="todo" aria-pressed="false">Todo</button>
       </div>
       <p class="hint" id="fnInfo" style="margin:0">Cargando…</p>
       <div id="fnOut"></div>
@@ -1464,7 +1483,8 @@ function crPintar(){
   $("#crRank").innerHTML=rk.map(r=>`<li><span>${esc(r.nom)}</span><b>${r.carritos} carrito${r.carritos===1?"":"s"}</b></li>`).join("")||`<li><span class="hint">Todavía no hay datos.</span></li>`;
 }
 /* ================= Vista "Finanzas" ================= */
-const FN={d:null,per:"30",cargado:false};
+const FN={d:null,per:"30",cargado:false,anioCal:null};
+const MESES_L=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
 const VENTA_EST=["Confirmado","Pagado","En preparación","En camino","Entregado"];
 const pct=x=>isFinite(x)?(x*100).toFixed(1).replace(/\.0$/,"")+"%":"—";
 function fnCargar(sil){
@@ -1480,11 +1500,40 @@ function fnCargar(sil){
 }
 $("#fnRecargar").onclick=()=>fnCargar();
 document.querySelectorAll("#fnPeriodo button").forEach(b=>b.onclick=()=>{ FN.per=b.dataset.p; document.querySelectorAll("#fnPeriodo button").forEach(x=>x.setAttribute("aria-pressed",x===b)); fnPintar(); });
+(function(){ const y=new Date().getFullYear(); $("#fnChipAnio").textContent="Este año ("+y+")"; $("#fnChipAnioP").textContent="Año pasado ("+(y-1)+")"; })();
+/* Ganancia neta de una línea de pedido (misma regla en todo el reporte) */
+function fnLinea(x,defPct){ const v=x.precio*x.cant, cu=x.costoReal!=null&&x.costoReal>0?x.costoReal:x.costoEst, c=cu*x.cant, g=v-c, pc=x.pct==null?defPct:x.pct; return {v,c,g,cm:Math.max(0,g)*pc}; }
+/* Calendario: ventas y ganancia neta por mes (no depende del periodo elegido) */
+function fnMeses(){ const d=FN.d, defPct=d.comisionDefault==null?0.12:d.comisionDefault, porId={}, r={};
+  d.pedidos.forEach(p=>{ if(p.t!=null&&VENTA_EST.includes(p.estatus)) porId[p.id]=p; });
+  d.detalle.forEach(x=>{ const p=porId[x.id]; if(!p) return; const f=new Date(p.t), k=f.getFullYear()+"-"+String(f.getMonth()+1).padStart(2,"0"), l=fnLinea(x,defPct);
+    const m=r[k]=r[k]||{v:0,g:0,pz:0,ped:new Set()}; m.v+=l.v; m.g+=l.g-l.cm; m.pz+=x.cant; m.ped.add(x.id); });
+  return r; }
+function fnCalendario(){
+  const meses=fnMeses(), anios=Object.keys(meses).map(k=>+k.slice(0,4)), hoy=new Date(), yHoy=hoy.getFullYear();
+  const yMin=Math.min(yHoy,...anios), yMax=yHoy;
+  if(FN.anioCal==null) FN.anioCal=anios.length?Math.max(...anios):yHoy;
+  FN.anioCal=Math.max(yMin,Math.min(yMax,FN.anioCal));
+  const y=FN.anioCal; let tv=0,tg=0,tp=0;
+  const celdas=MESES_L.map((nm,i)=>{ const k=y+"-"+String(i+1).padStart(2,"0"), m=meses[k], sel=FN.per==="m:"+k, esHoy=y===yHoy&&i===hoy.getMonth();
+    if(!m) return `<div class="fn-mes vacio${esHoy?" hoy":""}"><small>${nm.slice(0,3)}</small><span class="p">${y>yHoy||(y===yHoy&&i>hoy.getMonth())?"—":"Sin ventas"}</span></div>`;
+    tv+=m.v; tg+=m.g; tp+=m.ped.size;
+    return `<button type="button" class="fn-mes${esHoy?" hoy":""}" data-mes="${k}" aria-pressed="${sel}" aria-label="Ver ${nm} ${y}"><small>${nm.slice(0,3)}</small><b>${pzM(m.v)}</b><span class="n${m.g<0?" mal":""}">neta ${pzM(m.g)}</span><span class="p">${m.pz} pza${m.pz===1?"":"s"} · ${m.ped.size} pedido${m.ped.size===1?"":"s"}</span></button>`; }).join("");
+  return `<div><div class="fn-cal-top"><h3>Calendario por mes</h3><div class="fn-cal-nav"><button type="button" id="fnCalAnt" aria-label="Año anterior" ${y<=yMin?"disabled":""}>‹</button><b>${y}</b><button type="button" id="fnCalSig" aria-label="Año siguiente" ${y>=yMax?"disabled":""}>›</button></div></div>
+    <p class="fn-cal-tot">Total ${y}: ventas <b>${pzM(tv)}</b> · ganancia neta <i>${pzM(tg)}</i> · ${tp} pedido${tp===1?"":"s"}. Toca un mes para ver su detalle arriba.</p>
+    <div class="fn-cal">${celdas}</div></div>`; }
+function fnCalEventos(){
+  const a=$("#fnCalAnt"), b=$("#fnCalSig"); if(a) a.onclick=()=>{ FN.anioCal--; fnPintar(); }; if(b) b.onclick=()=>{ FN.anioCal++; fnPintar(); };
+  document.querySelectorAll("#fnOut [data-mes]").forEach(x=>x.onclick=()=>{ const k=x.dataset.mes;
+    FN.per=FN.per==="m:"+k?"todo":"m:"+k; document.querySelectorAll("#fnPeriodo button").forEach(c=>c.setAttribute("aria-pressed",c.dataset.p===FN.per));
+    fnPintar(); const t=$("#fnInfo"); if(t) t.scrollIntoView({behavior:"smooth",block:"start"}); }); }
 function fnRango(){ const n=new Date(), y=n.getFullYear(), m=n.getMonth();
   if(FN.per==="mes") return [new Date(y,m,1).getTime(),Infinity,"este mes"];
   if(FN.per==="pasado") return [new Date(y,m-1,1).getTime(),new Date(y,m,1).getTime(),"el mes pasado"];
   if(FN.per==="30") return [Date.now()-30*864e5,Infinity,"los últimos 30 días"];
-  if(FN.per==="anio") return [new Date(y,0,1).getTime(),Infinity,"este año"];
+  if(FN.per==="anio") return [new Date(y,0,1).getTime(),Infinity,"este año ("+y+")"];
+  if(FN.per==="anioPasado") return [new Date(y-1,0,1).getTime(),new Date(y,0,1).getTime(),"el año pasado ("+(y-1)+")"];
+  if(/^m:\d{4}-\d{2}$/.test(FN.per)){ const a=+FN.per.slice(2,6), mm=+FN.per.slice(7)-1; return [new Date(a,mm,1).getTime(),new Date(a,mm+1,1).getTime(),MESES_L[mm]+" "+a]; }
   return [0,Infinity,"todo el historial"]; }
 function fnPintar(){
   const d=FN.d; if(!d) return;
@@ -1493,11 +1542,11 @@ function fnPintar(){
   const ventas=enPer.filter(p=>VENTA_EST.includes(p.estatus)), pend=enPer.filter(p=>p.estatus==="Por confirmar"), canc=enPer.filter(p=>p.estatus==="Cancelado");
   const idsV=new Set(ventas.map(p=>p.id));
   let venta=0,costo=0,com=0,piezas=0,conReal=0,envios=0; const prods={}, marcas={}, pagos={}, serie={};
-  const mensual=FN.per==="anio"||FN.per==="todo";
+  const mensual=FN.per==="anio"||FN.per==="anioPasado"||FN.per==="todo";
   const llave=t=>{ const f=new Date(t); if(mensual) return f.getFullYear()+"-"+String(f.getMonth()+1).padStart(2,"0"); const l=new Date(f); l.setDate(f.getDate()-((f.getDay()+6)%7)); return l.toISOString().slice(0,10); };
   ventas.forEach(p=>{ envios+=p.envio; const k=llave(p.t); serie[k]=serie[k]||{v:0,g:0}; pagos[p.pago||"Otro"]=(pagos[p.pago||"Otro"]||{n:0,v:0}); pagos[p.pago||"Otro"].n++; pagos[p.pago||"Otro"].v+=p.total; });
   d.detalle.filter(x=>idsV.has(x.id)).forEach(x=>{
-    const v=x.precio*x.cant, cu=x.costoReal!=null&&x.costoReal>0?x.costoReal:x.costoEst, c=cu*x.cant, g=v-c, pc=x.pct==null?defPct:x.pct, cm=Math.max(0,g)*pc;
+    const {v,c,g,cm}=fnLinea(x,defPct);
     venta+=v; costo+=c; com+=cm; piezas+=x.cant; if(x.costoReal!=null&&x.costoReal>0) conReal+=x.cant;
     const nm=(x.marca&&!x.perfume.toLowerCase().startsWith(x.marca.toLowerCase())?x.marca+" ":"")+x.perfume;
     const pr=prods[nm]=prods[nm]||{n:0,v:0,g:0,foto:x.foto}; pr.n+=x.cant; pr.v+=v; pr.g+=g-cm;
@@ -1535,6 +1584,7 @@ function fnPintar(){
       ${K("Por confirmar",pend.length,pzM(pend.reduce((a,p)=>a+p.total,0))+" en espera")}
       ${K("Cancelados",canc.length,pzM(canc.reduce((a,p)=>a+p.total,0))+" no vendidos",canc.length?"mal":"")}
     </div>
+    ${fnCalendario()}
     <div><div class="fn-ley"><span><i style="background:#8E6A2E"></i>Ventas</span><span><i style="background:#E8CE96"></i>Ganancia neta</span><span>por ${mensual?"mes":"semana"}</span></div>${graf}</div>
     ${top.length?`<div><h3 class="pd-sec" style="border:0;padding:0;margin:0 0 6px;font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:var(--gold)">Perfumes vendidos</h3>
       <table class="fn-tabla"><thead><tr><th>Perfume</th><th>Pzas</th><th>Venta</th><th>Gan. neta</th><th>Margen</th></tr></thead><tbody>
@@ -1546,6 +1596,7 @@ function fnPintar(){
       <table class="fn-tabla"><tbody>${Object.entries(pagos).sort((a,b)=>b[1].v-a[1].v).map(([n,x])=>`<tr><td>${esc(n)}</td><td>${x.n} pedido${x.n===1?"":"s"}</td><td>${pzM(x.v)}</td></tr>`).join("")}</tbody></table></div>`:""}
     <p class="fn-nota">La ganancia usa el <b>costo real</b> que capturas en Pedidos y, si falta, el costo estimado (${piezas?Math.round(conReal/piezas*100):0}% de las piezas ya tienen costo real). La comisión usa el % de cada perfume (${Math.round(defPct*100)}% si no tiene). Los envíos cobrados no se suman a la ganancia.</p>
   </div>`;
+  fnCalEventos();
 }
 
 /* ================= Vista "Perfumes" (hoja Perfumes + comparativo de tiendas) ================= */
