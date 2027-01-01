@@ -496,12 +496,12 @@ header .salir svg{width:15px;height:15px;color:inherit}
     <button type="button" class="salir" id="salir" title="Cerrar sesión"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l-5-5 5-5M5 12h11"/></svg>Salir</button></header>
   <div class="ios-tip" id="iosTip" hidden><span>Para instalarla en tu iPhone: toca <b>Compartir</b> (el cuadro con flecha) y luego <b>«Agregar a inicio»</b>.</span><button type="button" id="iosCerrar" aria-label="Cerrar">✕</button></div>
   <nav class="vistas" role="tablist" aria-label="Vista">
-    <button type="button" role="tab" data-v="tarjetas" aria-selected="true">Tarjetas</button>
-    <button type="button" role="tab" data-v="precios" aria-selected="false">Precios y lives</button>
-    <button type="button" role="tab" data-v="carritos" aria-selected="false">Carritos</button>
-    <button type="button" role="tab" data-v="pedidos" aria-selected="false">Pedidos</button>
     <button type="button" role="tab" data-v="finanzas" aria-selected="false">Finanzas</button>
+    <button type="button" role="tab" data-v="pedidos" aria-selected="false">Pedidos</button>
+    <button type="button" role="tab" data-v="carritos" aria-selected="false">Carritos</button>
     <button type="button" role="tab" data-v="perfumes" aria-selected="false">Perfumes</button>
+    <button type="button" role="tab" data-v="precios" aria-selected="false">Precios y lives</button>
+    <button type="button" role="tab" data-v="tarjetas" aria-selected="true">Tarjetas</button>
   </nav>
 
   <section class="fn" id="vFinanzas" hidden>
@@ -1251,9 +1251,12 @@ const pzGan=p=>p.costo&&pzVenta(p)?pzVenta(p)/p.costo-1:NaN;
 const pzMax=p=>pzVenta(p)?Math.floor(pzVenta(p)/(1+pzCfg().gananciaMinima)):0;     // lo más que puedes pagar y aún ganar tu mínimo
 /* Disponibilidad: igual que tu página de venta. Si Estado Amora empieza con "Agotado" o "Error", NO está disponible
    (aunque tenga liga de Magna o Imperio). Si no, está disponible y el costo es de la fuente que dice el estado. */
+/* Igual que la página: si tu precio (con promoción) queda igual o arriba de la tienda departamental, sale Agotado */
+const pzRefTienda=p=>p.tienda||p.referencia||0;
+const pzArriba=p=>{ const r=pzRefTienda(p), v=p.publicado||p.precio; return !!(r>0&&v&&v>=r); };
 function pzFuente(p){
   const e=String(p.estado||"").trim();
-  if(/^(agotado|error)/i.test(e)) return "no";
+  if(/^(agotado|error)/i.test(e)||pzArriba(p)) return "no";
   return /ufra/i.test(e)?"ufra":/imperio/i.test(e)?"imperio":/magna/i.test(e)?"magna":"amora";
 }
 // De dónde es el último costo de uno no disponible (solo informativo)
@@ -1319,7 +1322,7 @@ function pzPintar(){
   const l=pzLista(), cfg=pzCfg(), gm=cfg.gananciaMinima;
   $("#pzRows").innerHTML=l.map(p=>{ const g=pzGan(p);
     return `<button type="button" class="pz-row" data-id="${esc(p.id||p.perfume)}" aria-current="${PZ.sel===p}">
-      ${pzTh(p)}<span class="nm"><b>${esc(p.perfume)}</b><small>${pzFuente(p)==="magna"?'<span class="pz-ago mg">Magna</span> · ':pzFuente(p)==="imperio"?'<span class="pz-ago mg">Imperio</span> · ':pzFuente(p)==="ufra"?'<span class="pz-ago mg">UFRA</span> · ':pzFuente(p)==="no"?'<span class="pz-ago">No disponible</span> · ':'<span class="pz-ago am">Amora</span> · '}${esc(pzSub(p))}</small></span>
+      ${pzTh(p)}<span class="nm"><b>${esc(p.perfume)}</b><small>${pzFuente(p)==="magna"?'<span class="pz-ago mg">Magna</span> · ':pzFuente(p)==="imperio"?'<span class="pz-ago mg">Imperio</span> · ':pzFuente(p)==="ufra"?'<span class="pz-ago mg">UFRA</span> · ':pzFuente(p)==="no"?(pzArriba(p)?'<span class="pz-ago">Arriba de tienda</span> · ':'<span class="pz-ago">No disponible</span> · '):'<span class="pz-ago am">Amora</span> · '}${esc(pzSub(p))}</small></span>
       <span class="n">${pzM(p.costo)}</span><span class="n">${pzM(pzVenta(p))}</span>
       <span class="g${isFinite(g)&&g<gm-0.005?" bajo":""}">${pzP(g)}</span><span class="n mx">${pzM(pzTope(p))}</span>
       <span class="d"><span>${pzProv(p)||"Costo"} <span class="n">${pzM(p.costo)}</span></span><span>Vendes <span class="n">${pzM(pzVenta(p))}</span></span><span>Máx. live <span class="n mx">${pzM(pzTope(p))}</span></span></span>
@@ -1343,7 +1346,7 @@ $("#pzQ").addEventListener("input",()=>{
   const q=norm($("#pzQ").value).trim(), box=$("#pzSug");
   if(!q||!PZ.d){ box.hidden=true; return; }
   const ws=q.split(/\s+/), r=PZ.d.perfumes.filter(p=>{ const t=norm(p.perfume+" "+p.marca+" "+p.nombre); return ws.every(w=>t.includes(w)); }).slice(0,8);
-  box.innerHTML=r.map(p=>`<button type="button" data-id="${esc(p.id||p.perfume)}">${pzTh(p)}<span>${esc(p.perfume)}</span><small>${pzDisp(p)?pzProv(p)+" "+pzM(p.costo):"No disponible"} · vendes ${pzM(pzVenta(p))}</small></button>`).join("")||`<p class="hint" style="padding:8px 10px">No está en tu lista. Usa «No está en mi lista».</p>`;
+  box.innerHTML=r.map(p=>`<button type="button" data-id="${esc(p.id||p.perfume)}">${pzTh(p)}<span>${esc(p.perfume)}</span><small>${pzDisp(p)?pzProv(p)+" "+pzM(p.costo):pzArriba(p)?"Arriba de tienda":"No disponible"} · vendes ${pzM(pzVenta(p))}</small></button>`).join("")||`<p class="hint" style="padding:8px 10px">No está en tu lista. Usa «No está en mi lista».</p>`;
   box.hidden=false;
 });
 $("#pzSug").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; const p=PZ.d.perfumes.find(x=>(x.id||x.perfume)===b.dataset.id); if(p){ pzElegir(p); $("#pzLive").focus(); } });
@@ -1413,14 +1416,14 @@ function pzCalc(){
   const minPesos=total?Math.round(total*gm):venta-pzMax(p);
   const com=$("#pzCom").checked&&total?Math.round(Math.max(0,ganLive)*cfg.comision):0;
   $("#pzSel").innerHTML=`<div class="pz-ficha"><button type="button" class="pz-foto" id="pzFoto" aria-label="Ver foto en grande"${fu?"":" disabled"}>${fu?`<img src="${esc(fu)}" alt="Foto de ${esc(p.perfume)}" onerror="this.parentNode.innerHTML=pzLogo()+'<em>Sin foto</em>'"><em>Ampliar</em>`:pzLogo()+"<em>Sin foto</em>"}</button>
-    <div class="pz-sel"><b>${esc(p.perfume)}</b><span>${esc(pzSub(p))} · ${pzFuente(p)==="amora"?'<span style="color:#9ED8B4">disponible en Amora</span>':pzFuente(p)==="magna"?'<span style="color:#E6D3AA">precio de Magna</span>':pzFuente(p)==="imperio"?'<span style="color:#E6D3AA">precio de Imperio de Fragancias</span>':pzFuente(p)==="ufra"?'<span style="color:#E6D3AA">precio de UFRA</span>':'<span style="color:#F0AFA6">no disponible (ni Amora, Magna, Imperio ni UFRA)</span>'}${p.actualizado?" · precio revisado "+pzHace(p.actualizado):""}</span></div></div>
+    <div class="pz-sel"><b>${esc(p.perfume)}</b><span>${esc(pzSub(p))} · ${pzFuente(p)==="amora"?'<span style="color:#9ED8B4">disponible en Amora</span>':pzFuente(p)==="magna"?'<span style="color:#E6D3AA">precio de Magna</span>':pzFuente(p)==="imperio"?'<span style="color:#E6D3AA">precio de Imperio de Fragancias</span>':pzFuente(p)==="ufra"?'<span style="color:#E6D3AA">precio de UFRA</span>':pzArriba(p)?`<span style="color:#F0AFA6">agotado en tu página: tu precio (${pzM(p.publicado||p.precio)}) no queda abajo de la tienda (${pzM(pzRefTienda(p))})</span>`:'<span style="color:#F0AFA6">no disponible (ni Amora, Magna, Imperio ni UFRA)</span>'}${p.actualizado?" · precio revisado "+pzHace(p.actualizado):""}</span></div></div>
     <div class="pz-st" style="margin-top:12px">
-      <div><small>${disp?"Te cuesta en "+prov:"Último costo"}</small><b>${pzM(p.costo)}</b><i>${!disp?(pzUltima(p)?"de "+pzUltima(p)+", ":"")+"hoy no lo puedes pedir":p.habitual&&p.costo&&p.habitual>p.costo?"habitual "+pzM(p.habitual):"&nbsp;"}</i></div>
+      <div><small>${disp?"Te cuesta en "+prov:"Último costo"}</small><b>${pzM(p.costo)}</b><i>${!disp&&pzArriba(p)?(pzUltima(p)?"de "+pzUltima(p)+", ":"")+"en tu página sale agotado":!disp?(pzUltima(p)?"de "+pzUltima(p)+", ":"")+"hoy no lo puedes pedir":p.habitual&&p.costo&&p.habitual>p.costo?"habitual "+pzM(p.habitual):"&nbsp;"}</i></div>
       <div><small>Lo vendes en</small><b>${pzM(venta)}</b><i>${promo?"con promoción (normal "+pzM(p.precio)+")":p.referencia?"tienda "+pzM(p.referencia):"&nbsp;"}</i></div>
       <div><small>${disp?"Ganas comprando en "+prov:"Ganancia con último costo"}</small><b>${p.costo?pzM(venta-p.costo):"—"}</b><i>${pzP(g)} sobre tu costo</i></div>
       <div class="${!total?"vacio":pctLive>=gm-0.005?"ok":"bajo"}"><small>Ganas comprando en el live</small><b>${total?pzM(ganLive):"Escribe el precio"}</b><i>${total?`${pzP(pctLive)} sobre lo que pagas${com?` · ${pzM(ganLive-com)} con comisión`:""}`:"abajo, en «Precio en el live»"}</i></div>
       <div class="max" style="border-color:var(--line);background:var(--panel2)"><small>Tu ganancia mínima (${pzP(gm)})</small><b style="color:var(--ink);font-size:1.25rem">${pzM(minPesos)}</b><i>${total?`${pzP(gm)} de lo que pagarías en el live (${pzM(total)}). ${ganLive>=minPesos?`Con este precio ganas ${pzM(ganLive-minPesos)} más que tu mínimo.`:`Te faltarían ${pzM(minPesos-ganLive)} para llegar a tu mínimo.`}`:`Lo que ganas si pagas el máximo de ${pzM(pzMax(p))}.`}</i></div>
-      <div class="max"><small>Máximo a pagar en el live</small><b>${pzM(tope)}</b><i>${p.costo&&disp?(tope<p.costo?`Así ganas tu ${pzP(gm)}. Con tu precio actual, ${prov} te deja menos de eso.`:`Más arriba te sale mejor comprarlo en ${prov}.`):`Ni Amora, Magna, Imperio ni UFRA lo tienen: hasta aquí todavía ganas tu ${pzP(gm)}.`} Incluye el envío.</i></div>
+      <div class="max"><small>Máximo a pagar en el live</small><b>${pzM(tope)}</b><i>${p.costo&&disp?(tope<p.costo?`Así ganas tu ${pzP(gm)}. Con tu precio actual, ${prov} te deja menos de eso.`:`Más arriba te sale mejor comprarlo en ${prov}.`):(pzArriba(p)?`En tu página sale agotado (tu precio no queda abajo de la tienda): hasta aquí todavía ganas tu ${pzP(gm)}.`:`Ni Amora, Magna, Imperio ni UFRA lo tienen: hasta aquí todavía ganas tu ${pzP(gm)}.`)} Incluye el envío.</i></div>
     </div>`;
   if(!total){ ver.innerHTML=""; return; }
   const pct=pctLive;
@@ -1428,7 +1431,7 @@ function pzCalc(){
   if(pct<gm-0.005) ver.innerHTML=pzVeredicto("no",venta<=total?"Perderías dinero":"No te conviene",[...pzLineasGanancia(venta,total),`Tu mínimo es ${pzP(gm)} (${pzM(minPesos)}): págalo en ${pzM(pzMax(p))} o menos (con envío).`]);
   else if(p.costo&&disp&&total>p.costo*1.02) ver.innerHTML=pzVeredicto("no","No te conviene",[`Está ${pzM(total-p.costo)} más caro que en ${prov} (${pzM(p.costo)}).`,`Comprándolo en el live ganarías ${pzM(ganLive)} (${pzP(pctLive)}); en ${prov}, ${pzM(venta-p.costo)} (${pzP(g)}).`,`Mejor pídelo a ${prov}.`]);
   else if(p.costo&&disp&&total>=p.costo*0.98) ver.innerHTML=pzVeredicto("igual","Casi igual que en "+prov,[`La diferencia es de ${pzM(Math.abs(p.costo-total))}. Solo conviene si quieres tenerlo ya en tu inventario.`,...pzLineasGanancia(venta,total)]);
-  else ver.innerHTML=pzVeredicto("si","Te conviene",[p.costo&&disp?`Te ahorras <strong>${pzM(p.costo-total)}</strong> contra ${prov} (${pzP(1-total/p.costo)} menos).`:"Ni Amora, Magna, Imperio ni UFRA lo tienen y con este precio sí ganas tu mínimo: es buena oportunidad para tenerlo.",...pzLineasGanancia(venta,total)]);
+  else ver.innerHTML=pzVeredicto("si","Te conviene",[p.costo&&disp?`Te ahorras <strong>${pzM(p.costo-total)}</strong> contra ${prov} (${pzP(1-total/p.costo)} menos).`:(pzArriba(p)?"Con este precio sí ganas tu mínimo, pero en tu página sale agotado porque tu precio no queda abajo de la tienda: baja «Tu costo» en la hoja si lo compras.":"Ni Amora, Magna, Imperio ni UFRA lo tienen y con este precio sí ganas tu mínimo: es buena oportunidad para tenerlo."),...pzLineasGanancia(venta,total)]);
 }
 /* ================= Vista "Carritos" ================= */
 const CR={d:null,filtro:"abierto"};
@@ -1619,11 +1622,11 @@ $("#pfBusca").addEventListener("input",()=>pfPintar());
 $("#pfOrden").addEventListener("change",()=>pfPintar());
 document.querySelectorAll("#pfFiltro button").forEach(b=>b.onclick=()=>{ PF.filtro=b.dataset.f; document.querySelectorAll("#pfFiltro button").forEach(x=>x.setAttribute("aria-pressed",x===b)); pfPintar(); });
 function pfInfo(f){
-  const costo=pfNum(pfV(f,"Tu costo")), precio=pfNum(pfV(f,"Tu precio")), ref=pfNum(pfV(f,"Referencia"))||pfNum(pfV(f,"Referencia tienda (manual)"))||pfNum(pfV(f,"Precio habitual Amora"));
+  const costo=pfNum(pfV(f,"Tu costo")), precio=pfNum(pfV(f,"Tu precio")), ref=pfNum(pfV(f,"Referencia tienda (manual)"))||pfNum(pfV(f,"Referencia"));
   const est=String(pfV(f,"Estado Amora")||pfV(f,"Estado")||"").trim(), regla=String(pfV(f,"Regla")||"").trim();
   const act=pfV(f,"Última actualización"), gd=precio&&costo?precio-costo:0;
   return {costo,precio,ref,est,regla,gd,gp:costo&&precio?precio/costo-1:NaN,bajo:ref&&precio?1-precio/ref:NaN,act:typeof act==="number"?act:(Date.parse(act)||0),
-    agotado:/agotad|no disp|no encontr|error|sin exist/i.test(est)};
+    agotado:/agotad|no disp|no encontr|error|sin exist/i.test(est)||!!(ref&&precio&&precio>=ref)};
 }
 function pfPintar(){
   const d=PF.d; if(!d) return;
@@ -1853,7 +1856,7 @@ $("#pdList").addEventListener("click",async e=>{
     const l=document.createElement("a"); l.href=`https://wa.me/${num}?text=${encodeURIComponent(txt)}`; l.target="_blank"; l.rel="noopener"; document.body.appendChild(l); l.click(); l.remove();
   }
 });
-{ const v=new URLSearchParams(location.search).get("vista"); if(["precios","tarjetas","carritos","pedidos","finanzas","perfumes"].includes(v)) vista(v); else if(["precios","carritos","pedidos","finanzas","perfumes"].includes(lsGet("ea_vista"))) vista(lsGet("ea_vista")); }
+{ const v=new URLSearchParams(location.search).get("vista"); if(["precios","tarjetas","carritos","pedidos","finanzas","perfumes"].includes(v)) vista(v); else if(["precios","tarjetas","carritos","pedidos","finanzas","perfumes"].includes(lsGet("ea_vista"))) vista(lsGet("ea_vista")); else vista("finanzas"); }
 /* ---------- App instalable (PWA) ---------- */
 const enApp=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
 if("serviceWorker" in navigator&&window.isSecureContext) navigator.serviceWorker.register("sw-tarjetas.js").catch(()=>{});
