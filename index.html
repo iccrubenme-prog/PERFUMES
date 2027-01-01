@@ -183,6 +183,54 @@ body.v-pedidos .form, body.v-pedidos .prev{display:none}
 .pd-acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .pd-acts .btn{padding:11px 10px;font-size:.88rem}
 .pd-acts .btn.line{background:transparent;border:1px solid var(--gold);color:var(--gold)}
+
+/* ---------- Finanzas y Perfumes ---------- */
+body.v-finanzas .form, body.v-finanzas .prev, body.v-perfumes .form, body.v-perfumes .prev{display:none}
+.fn,.pf{grid-column:1/-1;display:grid;gap:16px;max-width:960px}
+.fn-kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media (min-width:720px){ .fn-kpis{grid-template-columns:repeat(4,minmax(0,1fr))} }
+.fn-k{border:1px solid var(--line);background:var(--panel2);border-radius:14px;padding:12px 14px;display:grid;gap:2px}
+.fn-k small{font-size:.66rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.fn-k b{font-size:1.45rem;font-variant-numeric:tabular-nums;line-height:1.15}
+.fn-k span{font-size:.76rem;color:var(--muted)}
+.fn-k.oro b{color:var(--gold)} .fn-k.ok b{color:#9ED8B4} .fn-k.mal b{color:#F0AFA6}
+.fn-graf{width:100%;height:auto;display:block}
+.fn-ley{display:flex;gap:14px;font-size:.76rem;color:var(--muted)}
+.fn-ley i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.fn-tabla{width:100%;border-collapse:collapse;font-size:.86rem}
+.fn-tabla th{font-size:.66rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:800;text-align:right;padding:6px 4px;border-bottom:1px solid var(--line)}
+.fn-tabla th:first-child,.fn-tabla td:first-child{text-align:left}
+.fn-tabla td{padding:8px 4px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums;vertical-align:middle}
+.fn-prod{display:flex;align-items:center;gap:8px;min-width:0}
+.fn-prod span{overflow:hidden;text-overflow:ellipsis}
+.fn-barra{height:8px;border-radius:6px;background:var(--panel);overflow:hidden;margin-top:4px}
+.fn-barra i{display:block;height:100%;background:linear-gradient(90deg,#8E6A2E,#E8CE96)}
+.fn-nota{font-size:.78rem;color:var(--muted);margin:0}
+.pf-card{border:1px solid var(--line);background:var(--panel2);border-radius:14px;overflow:hidden}
+.pf-sum{width:100%;display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center;text-align:left;background:none;border:0;color:var(--ink);padding:12px 14px;cursor:pointer}
+.pf-sum b{font-size:.95rem;line-height:1.25;display:block}
+.pf-datos{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:.78rem;color:var(--muted);margin-top:4px}
+.pf-datos em{font-style:normal;color:var(--ink);font-weight:700}
+.pf-tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.pf-tag{border-radius:999px;padding:2px 9px;font-size:.64rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;background:rgba(201,169,110,.16);color:var(--gold)}
+.pf-tag.ok{background:rgba(111,191,142,.16);color:#9ED8B4}.pf-tag.mal{background:rgba(217,119,107,.16);color:#F0AFA6}.pf-tag.gris{background:var(--panel);color:var(--muted)}
+.pf-det{border-top:1px solid var(--line);padding:12px 14px 14px;display:grid;gap:12px}
+.pf-campos{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;font-size:.82rem}
+.pf-campos div{display:grid;gap:1px;min-width:0}
+.pf-campos small{color:var(--muted);font-size:.7rem}
+.pf-campos span{overflow-wrap:anywhere}
+.pf-campos a{color:var(--gold)}
+.pf-comp{display:grid;gap:8px}
+.pf-t{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--panel)}
+.pf-t.mejor{border-color:var(--gold);box-shadow:0 0 0 1px rgba(201,169,110,.35)}
+.pf-t b{font-size:.92rem}
+.pf-t strong{font-size:1.1rem;font-variant-numeric:tabular-nums}
+.pf-t small{grid-column:1/-1;color:var(--muted);font-size:.76rem}
+.pf-t a{color:var(--gold);font-size:.78rem}
+.pf-ord{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.pf-ord select{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:9px 10px;color:var(--ink);font:inherit;font-size:.86rem}
+@media (max-width:719px){ .vistas{grid-template-columns:repeat(3,1fr)!important;border-radius:22px!important} .vistas button{padding:9px 4px!important;font-size:.84rem!important} }
+@media (min-width:720px){ .vistas{grid-template-columns:repeat(6,1fr)!important;max-width:900px!important} }
 .auto-aviso{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top,0px));transform:translate(-50%,-140%);z-index:90;background:var(--gold);color:var(--gold-ink);font-weight:700;font-size:.9rem;border-radius:999px;padding:10px 18px;box-shadow:0 14px 30px -10px rgba(0,0,0,.8);transition:transform .45s cubic-bezier(.2,.8,.2,1);max-width:calc(100vw - 32px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .auto-aviso.on{transform:translate(-50%,0)}
 .auto-vivo{display:inline-flex;align-items:center;gap:6px;font-size:.74rem;color:var(--muted)}
@@ -433,8 +481,35 @@ header .salir svg{width:15px;height:15px;color:inherit}
     <button type="button" role="tab" data-v="precios" aria-selected="false">Precios y lives</button>
     <button type="button" role="tab" data-v="carritos" aria-selected="false">Carritos</button>
     <button type="button" role="tab" data-v="pedidos" aria-selected="false">Pedidos</button>
+    <button type="button" role="tab" data-v="finanzas" aria-selected="false">Finanzas</button>
+    <button type="button" role="tab" data-v="perfumes" aria-selected="false">Perfumes</button>
   </nav>
 
+  <section class="fn" id="vFinanzas" hidden>
+    <div class="pz-card">
+      <div class="pz-top"><h2>Reporte financiero</h2><button type="button" class="pk-ico" id="fnRecargar" aria-label="Actualizar" title="Actualizar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button></div>
+      <div class="pz-chips" id="fnPeriodo" role="group" aria-label="Periodo">
+        <button type="button" data-p="30" aria-pressed="true">30 días</button><button type="button" data-p="mes" aria-pressed="false">Este mes</button><button type="button" data-p="pasado" aria-pressed="false">Mes pasado</button>
+        <button type="button" data-p="anio" aria-pressed="false">Este año</button><button type="button" data-p="todo" aria-pressed="false">Todo</button>
+      </div>
+      <p class="hint" id="fnInfo" style="margin:0">Cargando…</p>
+      <div id="fnOut"></div>
+    </div>
+  </section>
+  <section class="pf" id="vPerfumes" hidden>
+    <div class="pz-card">
+      <div class="pz-top"><h2>Hoja Perfumes</h2><button type="button" class="pk-ico" id="pfRecargar" aria-label="Actualizar" title="Actualizar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button></div>
+      <div class="fn-kpis" id="pfKpis"></div>
+      <div class="pz-chips" id="pfFiltro" role="group" aria-label="Filtro">
+        <button type="button" data-f="todos" aria-pressed="true">Todos</button><button type="button" data-f="revisar" aria-pressed="false">Revisar</button>
+        <button type="button" data-f="agotados" aria-pressed="false">No disponibles</button><button type="button" data-f="sincosto" aria-pressed="false">Sin costo</button>
+      </div>
+      <div class="pf-ord"><input class="pz-in" id="pfBusca" placeholder="Buscar perfume o marca" autocomplete="off" style="flex:1;min-width:180px">
+        <select id="pfOrden" aria-label="Ordenar"><option value="nombre">A → Z</option><option value="gan-desc">Mayor ganancia %</option><option value="gan-asc">Menor ganancia %</option><option value="gd-desc">Mayor ganancia $</option><option value="precio-desc">Mayor precio</option><option value="tienda-asc">Más cerca de la tienda</option><option value="act-asc">Actualizado hace más</option></select></div>
+      <p class="hint" id="pfInfo" style="margin:0">Cargando…</p>
+      <div class="pd-list" id="pfList"></div>
+    </div>
+  </section>
   <section class="pd" id="vPedidos" hidden>
     <div class="pz-card">
       <div class="pz-top"><h2>Seguimiento de pedidos</h2><button type="button" class="pk-ico" id="pdRecargar" aria-label="Actualizar pedidos" title="Actualizar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button></div>
@@ -1180,12 +1255,16 @@ function vista(v){
   document.body.classList.toggle("v-precios",v==="precios");
   document.body.classList.toggle("v-carritos",v==="carritos");
   document.body.classList.toggle("v-pedidos",v==="pedidos");
+  document.body.classList.toggle("v-finanzas",v==="finanzas"); document.body.classList.toggle("v-perfumes",v==="perfumes");
   $("#vPrecios").hidden=v!=="precios"; $("#vCarritos").hidden=v!=="carritos"; $("#vPedidos").hidden=v!=="pedidos";
+  $("#vFinanzas").hidden=v!=="finanzas"; $("#vPerfumes").hidden=v!=="perfumes";
   document.querySelectorAll(".vistas button").forEach(b=>b.setAttribute("aria-selected",b.dataset.v===v));
-  $("#titulo").textContent=v==="precios"?"Precios y lives":v==="carritos"?"Carritos":v==="pedidos"?"Pedidos":"Tarjetas para Clientes";
-  $("#subtitulo").textContent=v==="precios"?"Busca el perfume, escribe el precio del live y te digo si te conviene comprarlo.":v==="carritos"?"Qué tienen en el carrito los visitantes de tu página y qué se queda sin comprar.":v==="pedidos"?"Actualiza en qué va cada pedido; tu cliente lo ve en la página.":"Elige el pedido y el paso de la venta: solo verás lo que toca mandar en ese momento.";
+  $("#titulo").textContent=v==="precios"?"Precios y lives":v==="carritos"?"Carritos":v==="pedidos"?"Pedidos":v==="finanzas"?"Finanzas":v==="perfumes"?"Perfumes":"Tarjetas para Clientes";
+  $("#subtitulo").textContent=v==="finanzas"?"Ventas, márgenes, ganancias y perfumes vendidos en el periodo que elijas.":v==="perfumes"?"Tu hoja Perfumes: costos, precios, ganancia y comparativo entre proveedores.":v==="precios"?"Busca el perfume, escribe el precio del live y te digo si te conviene comprarlo.":v==="carritos"?"Qué tienen en el carrito los visitantes de tu página y qué se queda sin comprar.":v==="pedidos"?"Actualiza en qué va cada pedido; tu cliente lo ve en la página.":"Elige el pedido y el paso de la venta: solo verás lo que toca mandar en ese momento.";
   if(v==="carritos"&&!CR.cargado) crCargar();
   if(v==="pedidos"&&!PD.cargado) pdCargar();
+  if(v==="finanzas"&&!FN.cargado) fnCargar();
+  if(v==="perfumes"&&!PF.cargado) pfCargar();
   lsSet("ea_vista",v);
   if(v==="precios"&&!PZ.cargado) pzCargar();
   if(v==="tarjetas") pintar();
@@ -1384,6 +1463,171 @@ function crPintar(){
   const rk=Object.values(cuenta).sort((a,b)=>b.carritos-a.carritos||b.n-a.n).slice(0,12);
   $("#crRank").innerHTML=rk.map(r=>`<li><span>${esc(r.nom)}</span><b>${r.carritos} carrito${r.carritos===1?"":"s"}</b></li>`).join("")||`<li><span class="hint">Todavía no hay datos.</span></li>`;
 }
+/* ================= Vista "Finanzas" ================= */
+const FN={d:null,per:"30",cargado:false};
+const VENTA_EST=["Confirmado","Pagado","En preparación","En camino","Entregado"];
+const pct=x=>isFinite(x)?(x*100).toFixed(1).replace(/\.0$/,"")+"%":"—";
+function fnCargar(sil){
+  FN.cargado=true;
+  if(!sil) try{ const c=JSON.parse(lsGet("ea_finanzas")||"null"); if(c&&c.pedidos){ FN.d=c; fnPintar(); } }catch(e){}
+  const k=lsGet("ea_clave_tarjetas"); if(!k){ $("#fnInfo").textContent="Guarda la clave de tu hoja para ver tus finanzas."; return; }
+  $("#fnRecargar").disabled=true;
+  fetch(`${CATALOG_URL}?finanzas=1&clave=${encodeURIComponent(k)}&t=${Date.now()}`).then(r=>r.json()).then(d=>{
+    if(d&&d.ok===false&&d.error==="clave"){ $("#fnInfo").textContent="La clave no coincide."; return; }
+    if(!d||!Array.isArray(d.pedidos)){ $("#fnInfo").textContent="Tu hoja aún no comparte finanzas: publica la nueva versión del script."; return; }
+    FN.d=d; lsSet("ea_finanzas",JSON.stringify(d)); fnPintar();
+  }).catch(()=>{ if(!FN.d) $("#fnInfo").textContent="No me pude conectar con tu hoja."; }).finally(()=>{ $("#fnRecargar").disabled=false; });
+}
+$("#fnRecargar").onclick=()=>fnCargar();
+document.querySelectorAll("#fnPeriodo button").forEach(b=>b.onclick=()=>{ FN.per=b.dataset.p; document.querySelectorAll("#fnPeriodo button").forEach(x=>x.setAttribute("aria-pressed",x===b)); fnPintar(); });
+function fnRango(){ const n=new Date(), y=n.getFullYear(), m=n.getMonth();
+  if(FN.per==="mes") return [new Date(y,m,1).getTime(),Infinity,"este mes"];
+  if(FN.per==="pasado") return [new Date(y,m-1,1).getTime(),new Date(y,m,1).getTime(),"el mes pasado"];
+  if(FN.per==="30") return [Date.now()-30*864e5,Infinity,"los últimos 30 días"];
+  if(FN.per==="anio") return [new Date(y,0,1).getTime(),Infinity,"este año"];
+  return [0,Infinity,"todo el historial"]; }
+function fnPintar(){
+  const d=FN.d; if(!d) return;
+  const [ini,fin,txtPer]=fnRango(), defPct=d.comisionDefault==null?0.12:d.comisionDefault;
+  const enPer=d.pedidos.filter(p=>p.t!=null&&p.t>=ini&&p.t<fin), porId={}; enPer.forEach(p=>porId[p.id]=p);
+  const ventas=enPer.filter(p=>VENTA_EST.includes(p.estatus)), pend=enPer.filter(p=>p.estatus==="Por confirmar"), canc=enPer.filter(p=>p.estatus==="Cancelado");
+  const idsV=new Set(ventas.map(p=>p.id));
+  let venta=0,costo=0,com=0,piezas=0,conReal=0,envios=0; const prods={}, marcas={}, pagos={}, serie={};
+  const mensual=FN.per==="anio"||FN.per==="todo";
+  const llave=t=>{ const f=new Date(t); if(mensual) return f.getFullYear()+"-"+String(f.getMonth()+1).padStart(2,"0"); const l=new Date(f); l.setDate(f.getDate()-((f.getDay()+6)%7)); return l.toISOString().slice(0,10); };
+  ventas.forEach(p=>{ envios+=p.envio; const k=llave(p.t); serie[k]=serie[k]||{v:0,g:0}; pagos[p.pago||"Otro"]=(pagos[p.pago||"Otro"]||{n:0,v:0}); pagos[p.pago||"Otro"].n++; pagos[p.pago||"Otro"].v+=p.total; });
+  d.detalle.filter(x=>idsV.has(x.id)).forEach(x=>{
+    const v=x.precio*x.cant, cu=x.costoReal!=null&&x.costoReal>0?x.costoReal:x.costoEst, c=cu*x.cant, g=v-c, pc=x.pct==null?defPct:x.pct, cm=Math.max(0,g)*pc;
+    venta+=v; costo+=c; com+=cm; piezas+=x.cant; if(x.costoReal!=null&&x.costoReal>0) conReal+=x.cant;
+    const nm=(x.marca&&!x.perfume.toLowerCase().startsWith(x.marca.toLowerCase())?x.marca+" ":"")+x.perfume;
+    const pr=prods[nm]=prods[nm]||{n:0,v:0,g:0,foto:x.foto}; pr.n+=x.cant; pr.v+=v; pr.g+=g-cm;
+    const mk=x.marca||"Sin marca", ma=marcas[mk]=marcas[mk]||{n:0,v:0,g:0}; ma.n+=x.cant; ma.v+=v; ma.g+=g-cm;
+    const k=llave(porId[x.id].t); serie[k]=serie[k]||{v:0,g:0}; serie[k].v+=v; serie[k].g+=g-cm;
+  });
+  const gan=venta-costo, neta=gan-com, nPed=ventas.length;
+  const cobrado=ventas.filter(p=>p.estatus==="Entregado"||(!/efectivo/i.test(p.pago)&&p.estatus!=="Confirmado")).reduce((a,p)=>a+p.total,0);
+  const porCobrar=ventas.reduce((a,p)=>a+p.total,0)-cobrado;
+  $("#fnInfo").textContent=`${nPed} pedido${nPed===1?"":"s"} vendido${nPed===1?"":"s"} en ${txtPer}. Cuentan como venta: Confirmado, Pagado, En preparación, En camino y Entregado.`;
+  const K=(t,v,s,c)=>`<div class="fn-k ${c||""}"><small>${t}</small><b>${v}</b>${s?`<span>${s}</span>`:""}</div>`;
+  const claves=Object.keys(serie).sort(), maxV=Math.max(1,...claves.map(k=>serie[k].v));
+  const W=640,H=200,pad=28,bw=claves.length?Math.min(46,(W-pad*2)/claves.length*.7):0, paso=claves.length?(W-pad*2)/claves.length:0;
+  const etq=k=>{ if(mensual){ const [a,m]=k.split("-"); return ["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"][+m-1]+(FN.per==="todo"?" "+a.slice(2):""); } const f=new Date(k+"T12:00"); return f.getDate()+" "+["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"][f.getMonth()]; };
+  const graf=claves.length?`<svg class="fn-graf" viewBox="0 0 ${W} ${H+30}" role="img" aria-label="Ventas y ganancia neta por ${mensual?"mes":"semana"}">
+    ${[0,.5,1].map(f=>`<line x1="${pad}" x2="${W-pad}" y1="${H-f*(H-20)}" y2="${H-f*(H-20)}" stroke="rgba(255,255,255,.07)"/>`).join("")}
+    ${claves.map((k,i)=>{ const x=pad+i*paso+(paso-bw)/2, hv=serie[k].v/maxV*(H-20), hg=Math.max(0,serie[k].g)/maxV*(H-20);
+      return `<rect x="${x}" y="${H-hv}" width="${bw}" height="${hv}" rx="4" fill="#8E6A2E"><title>${etq(k)}: ventas ${pzM(serie[k].v)}</title></rect>
+        <rect x="${x+bw*.22}" y="${H-hg}" width="${bw*.56}" height="${hg}" rx="3" fill="#E8CE96"><title>${etq(k)}: ganancia neta ${pzM(serie[k].g)}</title></rect>
+        <text x="${x+bw/2}" y="${H+18}" fill="#A8A093" font-size="11" text-anchor="middle">${etq(k)}</text>`; }).join("")}
+    <text x="${pad}" y="12" fill="#A8A093" font-size="11">${pzM(maxV)}</text></svg>`:`<p class="fn-nota">Sin ventas en este periodo.</p>`;
+  const top=Object.entries(prods).sort((a,b)=>b[1].v-a[1].v), topM=Object.entries(marcas).sort((a,b)=>b[1].v-a[1].v), maxM=Math.max(1,...topM.map(x=>x[1].v));
+  $("#fnOut").innerHTML=`<div style="display:grid;gap:16px">
+    <div class="fn-kpis">
+      ${K("Ventas de perfumes",pzM(venta),`${piezas} pieza${piezas===1?"":"s"} · ${nPed} pedido${nPed===1?"":"s"}`,"oro")}
+      ${K("Ganancia neta",pzM(neta),`después de comisiones`,neta>=0?"ok":"mal")}
+      ${K("Margen neto",pct(venta?neta/venta:NaN),`bruto ${pct(venta?gan/venta:NaN)}`)}
+      ${K("Ticket promedio",nPed?pzM((venta+envios)/nPed):"—","por pedido, con envío")}
+      ${K("Ganancia bruta",pzM(gan),`costo ${pzM(costo)}`)}
+      ${K("Comisiones",pzM(com),"por venta")}
+      ${K("Envíos cobrados",pzM(envios),"aparte de la ganancia")}
+      ${K("Por cobrar",pzM(porCobrar),`cobrado ${pzM(cobrado)}`,porCobrar>0?"mal":"")}
+    </div>
+    <div class="fn-kpis" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+      ${K("Por confirmar",pend.length,pzM(pend.reduce((a,p)=>a+p.total,0))+" en espera")}
+      ${K("Cancelados",canc.length,pzM(canc.reduce((a,p)=>a+p.total,0))+" no vendidos",canc.length?"mal":"")}
+    </div>
+    <div><div class="fn-ley"><span><i style="background:#8E6A2E"></i>Ventas</span><span><i style="background:#E8CE96"></i>Ganancia neta</span><span>por ${mensual?"mes":"semana"}</span></div>${graf}</div>
+    ${top.length?`<div><h3 class="pd-sec" style="border:0;padding:0;margin:0 0 6px;font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:var(--gold)">Perfumes vendidos</h3>
+      <table class="fn-tabla"><thead><tr><th>Perfume</th><th>Pzas</th><th>Venta</th><th>Gan. neta</th><th>Margen</th></tr></thead><tbody>
+      ${top.map(([n,x])=>`<tr><td><span class="fn-prod">${pdFoto({foto:x.foto},true)}<span>${esc(n)}</span></span></td><td>${x.n}</td><td>${pzM(x.v)}</td><td>${pzM(x.g)}</td><td>${pct(x.v?x.g/x.v:NaN)}</td></tr>`).join("")}
+      </tbody></table></div>`:""}
+    ${topM.length?`<div><h3 style="margin:0 0 6px;font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:var(--gold)">Por marca</h3>
+      ${topM.map(([n,x])=>`<div style="margin-bottom:8px"><div style="display:flex;justify-content:space-between;font-size:.84rem"><span>${esc(n)} · ${x.n} pza${x.n===1?"":"s"}</span><span>${pzM(x.v)} · <span style="color:#9ED8B4">${pzM(x.g)}</span></span></div><div class="fn-barra"><i style="width:${(x.v/maxM*100).toFixed(1)}%"></i></div></div>`).join("")}</div>`:""}
+    ${Object.keys(pagos).length?`<div><h3 style="margin:0 0 6px;font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:var(--gold)">Formas de pago</h3>
+      <table class="fn-tabla"><tbody>${Object.entries(pagos).sort((a,b)=>b[1].v-a[1].v).map(([n,x])=>`<tr><td>${esc(n)}</td><td>${x.n} pedido${x.n===1?"":"s"}</td><td>${pzM(x.v)}</td></tr>`).join("")}</tbody></table></div>`:""}
+    <p class="fn-nota">La ganancia usa el <b>costo real</b> que capturas en Pedidos y, si falta, el costo estimado (${piezas?Math.round(conReal/piezas*100):0}% de las piezas ya tienen costo real). La comisión usa el % de cada perfume (${Math.round(defPct*100)}% si no tiene). Los envíos cobrados no se suman a la ganancia.</p>
+  </div>`;
+}
+
+/* ================= Vista "Perfumes" (hoja Perfumes + comparativo de tiendas) ================= */
+const PF={d:null,filtro:"todos",abierto:null,comp:{},cargado:false};
+const pfV=(f,e)=>f._v[e], pfT=(f,e)=>f._t[e];
+const pfNum=x=>typeof x==="number"?x:(parseFloat(String(x||"").replace(/[^\d.-]/g,""))||0);
+function pfCargar(){
+  PF.cargado=true;
+  try{ const c=JSON.parse(lsGet("ea_hoja_perfumes")||"null"); if(c&&c.filas){ PF.d=c; pfPintar(); } }catch(e){}
+  const k=lsGet("ea_clave_tarjetas"); if(!k){ $("#pfInfo").textContent="Guarda la clave de tu hoja para ver tus perfumes."; return; }
+  $("#pfRecargar").disabled=true;
+  fetch(`${CATALOG_URL}?hojaperfumes=1&clave=${encodeURIComponent(k)}&t=${Date.now()}`).then(r=>r.json()).then(d=>{
+    if(d&&d.ok===false&&d.error==="clave"){ $("#pfInfo").textContent="La clave no coincide."; return; }
+    if(!d||!Array.isArray(d.filas)){ $("#pfInfo").textContent="Tu hoja aún no comparte la hoja Perfumes: publica la nueva versión del script."; return; }
+    PF.d=d; lsSet("ea_hoja_perfumes",JSON.stringify(d)); pfPintar();
+  }).catch(()=>{ if(!PF.d) $("#pfInfo").textContent="No me pude conectar con tu hoja."; }).finally(()=>{ $("#pfRecargar").disabled=false; });
+}
+$("#pfRecargar").onclick=pfCargar;
+$("#pfBusca").addEventListener("input",()=>pfPintar());
+$("#pfOrden").addEventListener("change",()=>pfPintar());
+document.querySelectorAll("#pfFiltro button").forEach(b=>b.onclick=()=>{ PF.filtro=b.dataset.f; document.querySelectorAll("#pfFiltro button").forEach(x=>x.setAttribute("aria-pressed",x===b)); pfPintar(); });
+function pfInfo(f){
+  const costo=pfNum(pfV(f,"Tu costo")), precio=pfNum(pfV(f,"Tu precio")), ref=pfNum(pfV(f,"Referencia"))||pfNum(pfV(f,"Referencia tienda (manual)"))||pfNum(pfV(f,"Precio habitual Amora"));
+  const est=String(pfV(f,"Estado Amora")||pfV(f,"Estado")||"").trim(), regla=String(pfV(f,"Regla")||"").trim();
+  const act=pfV(f,"Última actualización"), gd=precio&&costo?precio-costo:0;
+  return {costo,precio,ref,est,regla,gd,gp:costo&&precio?precio/costo-1:NaN,bajo:ref&&precio?1-precio/ref:NaN,act:typeof act==="number"?act:(Date.parse(act)||0),
+    agotado:/agotad|no disp|no encontr|error|sin exist/i.test(est)};
+}
+function pfPintar(){
+  const d=PF.d; if(!d) return;
+  const q=$("#pfBusca").value.trim().toLowerCase(), ord=$("#pfOrden").value;
+  let l=d.filas.map(f=>({f,i:pfInfo(f)}));
+  const rv=l.filter(x=>/revisar/i.test(x.i.regla)).length, ag=l.filter(x=>x.i.agotado).length, sc=l.filter(x=>!x.i.costo).length;
+  const conG=l.filter(x=>isFinite(x.i.gp)), prom=conG.length?conG.reduce((a,x)=>a+x.i.gp,0)/conG.length:NaN;
+  $("#pfKpis").innerHTML=`<div class="fn-k oro"><small>Perfumes</small><b>${l.length}</b><span>en tu hoja</span></div>
+    <div class="fn-k ok"><small>Ganancia promedio</small><b>${pct(prom)}</b><span>sobre tu costo</span></div>
+    <div class="fn-k ${rv?"mal":""}"><small>Revisar</small><b>${rv}</b><span>muy cerca de la tienda</span></div>
+    <div class="fn-k ${ag?"mal":""}"><small>No disponibles</small><b>${ag}</b><span>${sc} sin costo</span></div>`;
+  l=l.filter(x=>PF.filtro==="todos"||(PF.filtro==="revisar"&&/revisar/i.test(x.i.regla))||(PF.filtro==="agotados"&&x.i.agotado)||(PF.filtro==="sincosto"&&!x.i.costo));
+  if(q) l=l.filter(x=>(String(pfV(x.f,"Perfume"))+" "+x.f._marca).toLowerCase().includes(q));
+  const S={nombre:(a,b)=>String(pfV(a.f,"Perfume")).localeCompare(String(pfV(b.f,"Perfume")),"es"),"gan-desc":(a,b)=>(b.i.gp||-9)-(a.i.gp||-9),"gan-asc":(a,b)=>(a.i.gp||9)-(b.i.gp||9),
+    "gd-desc":(a,b)=>b.i.gd-a.i.gd,"precio-desc":(a,b)=>b.i.precio-a.i.precio,"tienda-asc":(a,b)=>(isFinite(a.i.bajo)?a.i.bajo:9)-(isFinite(b.i.bajo)?b.i.bajo:9),"act-asc":(a,b)=>(a.i.act||0)-(b.i.act||0)};
+  l.sort(S[ord]||S.nombre);
+  $("#pfInfo").textContent=`${l.length} de ${d.filas.length} perfumes.`;
+  $("#pfList").innerHTML=l.map(({f,i})=>{ const ab=PF.abierto===f._fila;
+    return `<div class="pf-card"><button type="button" class="pf-sum" data-pf="${f._fila}" aria-expanded="${ab}">${pdFoto({foto:f._foto})}
+      <span><b>${esc(pfV(f,"Perfume"))}</b>
+      <span class="pf-datos"><span>Costo <em>${i.costo?pzM(i.costo):"—"}</em></span><span>Tu precio <em>${i.precio?pzM(i.precio):"—"}</em></span><span>Ganas <em style="color:#9ED8B4">${i.gd?pzM(i.gd):"—"}</em> (${pct(i.gp)})</span>${i.ref?`<span>Tienda <em>${pzM(i.ref)}</em> · ${pct(i.bajo)} abajo</span>`:""}</span>
+      <span class="pf-tags">${i.ref&&i.precio&&i.precio>=i.ref?`<span class="pf-tag mal">Arriba de la tienda · se publica agotado</span>`:""}${i.regla?`<span class="pf-tag ${/revisar/i.test(i.regla)?"mal":"ok"}">${esc(i.regla)}</span>`:""}${i.est?`<span class="pf-tag ${i.agotado?"mal":"gris"}">${esc(i.est)}</span>`:""}</span></span></button>
+      ${ab?pfDetalle(f,i):""}</div>`; }).join("")||`<p class="hint">Nada con ese filtro.</p>`;
+}
+function pfDetalle(f,i){
+  const enc=PF.d.encabezados.filter(e=>e!=="Perfume");
+  const campo=e=>{ const t=pfT(f,e); if(t===""||t==null) return ""; const url=/^https?:\/\//i.test(String(pfV(f,e)));
+    return `<div><small>${esc(e)}</small><span>${url?`<a href="${esc(pfV(f,e))}" target="_blank" rel="noopener">Abrir ↗</a>`:esc(t)}</span></div>`; };
+  const c=PF.comp[f._fila];
+  return `<div class="pf-det"><div class="pf-campos">${enc.map(campo).join("")}</div>
+    <div class="pf-comp" id="pfComp">${c?pfCompHTML(f,i,c):`<button type="button" class="btn" data-comparar="${f._fila}">Comparar proveedores ahora</button><p class="fn-nota">Consulta en vivo Amora, Magna, Imperio y UFRA (tarda unos segundos) y te dice en cuál te conviene comprar.</p>`}</div></div>`;
+}
+function pfCompHTML(f,i,c){
+  if(c.cargando) return `<p class="hint">Consultando Amora, Magna, Imperio y UFRA…</p>`;
+  if(c.error) return `<p class="hint">${esc(c.error)}</p><button type="button" class="btn line" data-comparar="${f._fila}">Reintentar</button>`;
+  const r=PF.d.reglas||{}, dO=r.descObjetivo||.3, gm=r.gananciaMin||.2;
+  const tuPrecio=costo=>i.ref?Math.max(Math.ceil(i.ref*(1-dO)),Math.ceil(costo*(1+gm))):Math.ceil(costo*(1+gm));
+  const disp=c.tiendas.filter(t=>t.disponible&&t.precio), mejor=disp.length?disp.reduce((a,b)=>b.precio<a.precio?b:a):null;
+  return `<p class="fn-nota">Consultado a las ${new Date(c.consultado).toLocaleTimeString("es-MX",{hour:"2-digit",minute:"2-digit",hour12:false})}. ${mejor?`Mejor opción: <b style="color:var(--gold)">${mejor.tienda} a ${pzM(mejor.precio)}</b>${i.costo&&mejor.precio<i.costo?` (${pzM(i.costo-mejor.precio)} menos que tu costo actual)`:""}.`:"Ningún proveedor lo tiene disponible ahora."}</p>
+    ${c.tiendas.map(t=>{ const p=t.precio, tp=p?tuPrecio(p):0, g=p?tp-p:0;
+      return `<div class="pf-t ${mejor&&t===mejor?"mejor":""}"><b>${t.tienda}${mejor&&t===mejor?" · mejor opción":""}</b><strong>${p?pzM(p):"—"}</strong>
+        <small>${t.error?esc(t.error):`${t.disponible?'<span style="color:#9ED8B4">Disponible</span>':'<span style="color:#F0AFA6">Agotado</span>'}${t.habitual?` · antes ${pzM(t.habitual)}`:""}${p?` · si compras aquí: vendes en ${pzM(tp)} y ganas ${pzM(g)} (${pct(g/p)})`:""}`}
+        ${t.url?` · <a href="${esc(t.url)}" target="_blank" rel="noopener">Ver ↗</a>`:""}</small></div>`; }).join("")}
+    <button type="button" class="btn line" data-comparar="${f._fila}">Volver a consultar</button>`;
+}
+$("#pfList").addEventListener("click",async e=>{
+  const s=e.target.closest("[data-pf]"); if(s){ const n=+s.dataset.pf; PF.abierto=PF.abierto===n?null:n; pfPintar(); return; }
+  const c=e.target.closest("[data-comparar]"); if(!c) return;
+  const fila=+c.dataset.comparar, k=lsGet("ea_clave_tarjetas"), f=PF.d.filas.find(x=>x._fila===fila); if(!f) return;
+  PF.comp[fila]={cargando:true}; $("#pfComp").innerHTML=pfCompHTML(f,pfInfo(f),PF.comp[fila]);
+  try{ const r=await fetch(`${CATALOG_URL}?comparar=${fila}&clave=${encodeURIComponent(k)}&t=${Date.now()}`); const d=await r.json();
+    PF.comp[fila]=d&&d.ok?d:{error:d&&d.error==="clave"?"La clave no coincide.":"Tu hoja aún no compara proveedores: publica la nueva versión del script."}; }
+  catch(x){ PF.comp[fila]={error:"No me pude conectar. Revisa tu internet."}; }
+  if(PF.abierto===fila&&$("#pfComp")) $("#pfComp").innerHTML=pfCompHTML(f,pfInfo(f),PF.comp[fila]);
+});
 /* ================= Vista "Pedidos" (seguimiento) ================= */
 const PD={d:null,filtro:"activos",abierto:""};
 const PD_EST=["Por confirmar","Confirmado","Pagado","En preparación","En camino","Entregado","Cancelado"];
@@ -1558,7 +1802,7 @@ $("#pdList").addEventListener("click",async e=>{
     const l=document.createElement("a"); l.href=`https://wa.me/${num}?text=${encodeURIComponent(txt)}`; l.target="_blank"; l.rel="noopener"; document.body.appendChild(l); l.click(); l.remove();
   }
 });
-{ const v=new URLSearchParams(location.search).get("vista"); if(["precios","tarjetas","carritos","pedidos"].includes(v)) vista(v); else if(["precios","carritos","pedidos"].includes(lsGet("ea_vista"))) vista(lsGet("ea_vista")); }
+{ const v=new URLSearchParams(location.search).get("vista"); if(["precios","tarjetas","carritos","pedidos","finanzas","perfumes"].includes(v)) vista(v); else if(["precios","carritos","pedidos","finanzas","perfumes"].includes(lsGet("ea_vista"))) vista(lsGet("ea_vista")); }
 /* ---------- App instalable (PWA) ---------- */
 const enApp=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
 if("serviceWorker" in navigator&&window.isSecureContext) navigator.serviceWorker.register("sw-tarjetas.js").catch(()=>{});
