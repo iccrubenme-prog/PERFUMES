@@ -207,23 +207,23 @@ body.v-finanzas .form, body.v-finanzas .prev, body.v-perfumes .form, body.v-perf
 .fn-barra i{display:block;height:100%;background:linear-gradient(90deg,#8E6A2E,#E8CE96)}
 .fn-nota{font-size:.78rem;color:var(--muted);margin:0}
 .dd-nativo{position:absolute!important;width:1px!important;height:1px!important;opacity:0;pointer-events:none;overflow:hidden}
-.dd-btn{display:inline-flex;align-items:center;justify-content:space-between;gap:12px;background:var(--panel2);border:1px solid rgba(201,169,110,.35);border-radius:999px;padding:7px 14px 7px 18px;color:var(--ink);font:inherit;font-size:.92rem;font-weight:600;cursor:pointer;min-height:46px;text-align:left}
-.dd-btn:hover,.dd-btn:focus-visible{border-color:var(--gold);outline:none}
-.dd-btn small{display:block;font-size:.6rem;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);font-weight:800;margin-bottom:1px}
-.dd-btn svg{flex:none;color:var(--gold)}
+.dd-btn{display:inline-flex;align-items:center;gap:8px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:0 12px;height:44px;color:var(--ink);font:inherit;font-size:.86rem;cursor:pointer;white-space:nowrap}
+.dd-btn:hover,.dd-btn:focus-visible,.dd-btn[aria-expanded="true"]{border-color:var(--gold);outline:none}
+.dd-btn em{font-style:normal;color:var(--muted)}
+.dd-btn svg{flex:none;color:var(--gold);transition:transform .15s}
+.dd-btn[aria-expanded="true"] svg{transform:rotate(180deg)}
 .pz-top .dd-btn{margin-left:auto}
-.dd-capa{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center;opacity:0;transition:opacity .18s}
-.dd-capa.on{opacity:1}
-.dd-hoja{width:min(520px,100%);background:#161519;border:1px solid rgba(201,169,110,.3);border-bottom:0;border-radius:24px 24px 0 0;padding:8px 10px calc(16px + env(safe-area-inset-bottom));transform:translateY(24px);transition:transform .2s;max-height:80vh;overflow:auto;box-shadow:0 -12px 40px rgba(0,0,0,.5)}
-.dd-capa.on .dd-hoja{transform:none}
-.dd-hoja::before{content:"";display:block;width:42px;height:4px;border-radius:4px;background:rgba(255,255,255,.18);margin:4px auto 6px}
-@media (min-width:720px){ .dd-capa{align-items:center} .dd-hoja{border-radius:22px;border-bottom:1px solid rgba(201,169,110,.3);width:min(420px,92vw)} .dd-hoja::before{display:none} }
-.dd-tit{font-size:.7rem;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);font-weight:800;padding:10px 14px 8px}
-.dd-hoja button{display:flex;width:100%;align-items:center;justify-content:space-between;gap:12px;background:none;border:0;border-radius:14px;color:var(--ink);font:inherit;font-size:1rem;padding:14px;cursor:pointer;text-align:left}
-.dd-hoja button:hover{background:rgba(255,255,255,.04)}
-.dd-hoja button[aria-selected="true"]{background:rgba(201,169,110,.14);color:#E8CE96;font-weight:700}
-.dd-hoja button i{flex:none;width:20px;height:20px;border-radius:50%;border:2px solid rgba(255,255,255,.22)}
-.dd-hoja button[aria-selected="true"] i{border-color:var(--gold);background:radial-gradient(circle,var(--gold) 0 42%,transparent 47%)}
+.dd-capa{position:fixed;inset:0;z-index:9999;background:transparent}
+.dd-menu{position:fixed;min-width:220px;max-width:calc(100vw - 24px);background:#1B1A1E;border:1px solid rgba(201,169,110,.35);border-radius:14px;padding:6px;box-shadow:0 14px 34px rgba(0,0,0,.55);opacity:0;transform:translateY(-4px);transition:opacity .14s,transform .14s;max-height:60vh;overflow:auto}
+.dd-menu.on{opacity:1;transform:none}
+.dd-cab{display:flex;align-items:center;justify-content:space-between;padding:4px 4px 4px 10px;font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);font-weight:800}
+.dd-cab button{width:30px;height:30px;border-radius:50%;border:0;background:rgba(255,255,255,.06);color:var(--ink);font-size:.95rem;line-height:1;cursor:pointer;display:grid;place-items:center}
+.dd-cab button:hover{background:rgba(255,255,255,.12)}
+.dd-menu [data-i]{display:flex;width:100%;align-items:center;justify-content:space-between;gap:14px;background:none;border:0;border-radius:9px;color:var(--ink);font:inherit;font-size:.9rem;padding:9px 10px;cursor:pointer;text-align:left}
+.dd-menu [data-i]:hover,.dd-menu [data-i]:focus-visible{background:rgba(255,255,255,.05);outline:none}
+.dd-menu [data-i][aria-selected="true"]{color:#E8CE96;font-weight:700;background:rgba(201,169,110,.1)}
+.dd-menu [data-i] svg{flex:none;color:var(--gold);visibility:hidden}
+.dd-menu [data-i][aria-selected="true"] svg{visibility:visible}
 .fn-cal-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .fn-cal-top h3{margin:0;font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
 .fn-cal-nav{display:flex;align-items:center;gap:6px}
@@ -535,7 +535,7 @@ header .salir svg{width:15px;height:15px;color:inherit}
   </section>
   <section class="pf" id="vPerfumes" hidden>
     <div class="pz-card">
-      <div class="pz-top"><h2>Hoja Perfumes</h2><button type="button" class="pk-ico" id="pfRecargar" aria-label="Actualizar" title="Actualizar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button></div>
+      <div class="pz-top"><h2>Catálogo y márgenes</h2><button type="button" class="pk-ico" id="pfRecargar" aria-label="Actualizar" title="Actualizar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button></div>
       <div class="fn-kpis" id="pfKpis"></div>
       <div class="pz-chips" id="pfFiltro" role="group" aria-label="Filtro">
         <button type="button" data-f="todos" aria-pressed="true">Todos</button><button type="button" data-f="revisar" aria-pressed="false">Revisar</button>
@@ -617,7 +617,7 @@ header .salir svg{width:15px;height:15px;color:inherit}
     </div>
 
     <div class="pz-card">
-      <div class="pz-top"><h2>Tus precios</h2><button type="button" class="pk-ico" id="pzRecargar" aria-label="Actualizar precios" title="Actualizar precios"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button></div>
+      <div class="pz-top"><h2>Lista de precios</h2><button type="button" class="pk-ico" id="pzRecargar" aria-label="Actualizar precios" title="Actualizar precios"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button></div>
       <input id="pzFiltro" class="pz-in" type="search" placeholder="Filtrar la lista" autocomplete="off">
       <div class="pz-top">
         <div class="pz-chips" role="group" aria-label="Filtro">
@@ -1300,7 +1300,7 @@ function vista(v){
   $("#vFinanzas").hidden=v!=="finanzas"; $("#vPerfumes").hidden=v!=="perfumes";
   document.querySelectorAll(".vistas button").forEach(b=>b.setAttribute("aria-selected",b.dataset.v===v));
   $("#titulo").textContent=v==="precios"?"Precios y lives":v==="carritos"?"Carritos":v==="pedidos"?"Pedidos":v==="finanzas"?"Finanzas":v==="perfumes"?"Perfumes":"Tarjetas para Clientes";
-  $("#subtitulo").textContent=v==="finanzas"?"Ventas, márgenes, ganancias y perfumes vendidos en el periodo que elijas.":v==="perfumes"?"Tu hoja Perfumes: costos, precios, ganancia y comparativo entre proveedores.":v==="precios"?"Busca el perfume, escribe el precio del live y te digo si te conviene comprarlo.":v==="carritos"?"Qué tienen en el carrito los visitantes de tu página y qué se queda sin comprar.":v==="pedidos"?"Actualiza en qué va cada pedido; tu cliente lo ve en la página.":"Elige el pedido y el paso de la venta: solo verás lo que toca mandar en ese momento.";
+  $("#subtitulo").textContent=v==="finanzas"?"Ventas, márgenes, ganancias y perfumes vendidos en el periodo que elijas.":v==="perfumes"?"Costos, precios de venta, márgenes y comparativo de proveedores de tu catálogo.":v==="precios"?"Busca el perfume, escribe el precio del live y te digo si te conviene comprarlo.":v==="carritos"?"Qué tienen en el carrito los visitantes de tu página y qué se queda sin comprar.":v==="pedidos"?"Actualiza en qué va cada pedido; tu cliente lo ve en la página.":"Elige el pedido y el paso de la venta: solo verás lo que toca mandar en ese momento.";
   if(v==="carritos"&&!CR.cargado) crCargar();
   if(v==="pedidos"&&!PD.cargado) pdCargar();
   if(v==="finanzas"&&!FN.cargado) fnCargar();
@@ -1454,17 +1454,27 @@ function pzCalc(){
 /* ================= Menús desplegables con el diseño de la app (reemplazan el menú blanco del teléfono) ================= */
 function ddMejorar(sel,titulo){
   if(!sel||sel.dataset.dd) return; sel.dataset.dd="1"; sel.classList.add("dd-nativo"); sel.tabIndex=-1;
-  const b=document.createElement("button"); b.type="button"; b.className="dd-btn"; b.setAttribute("aria-haspopup","listbox");
-  const pint=()=>{ const o=sel.options[sel.selectedIndex]; b.innerHTML=`<span><small>${esc(titulo)}</small>${esc(o?o.text:"")}</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>`; };
+  const b=document.createElement("button"); b.type="button"; b.className="dd-btn"; b.setAttribute("aria-haspopup","listbox"); b.setAttribute("aria-expanded","false");
+  const flecha='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+  const pint=()=>{ const o=sel.options[sel.selectedIndex]; b.innerHTML=`<em>Orden:</em> ${esc(o?o.text:"")}${flecha}`; b.setAttribute("aria-label",titulo+": "+(o?o.text:"")); };
   pint(); sel.after(b); sel.addEventListener("change",pint);
+  const palomita='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5 10 17l9-10"/></svg>';
   b.onclick=()=>{
     const capa=document.createElement("div"); capa.className="dd-capa";
-    capa.innerHTML=`<div class="dd-hoja" role="listbox" aria-label="${esc(titulo)}"><div class="dd-tit">${esc(titulo)}</div>${[...sel.options].map((o,i)=>`<button type="button" role="option" data-i="${i}" aria-selected="${i===sel.selectedIndex}">${esc(o.text)}<i></i></button>`).join("")}</div>`;
-    document.body.appendChild(capa); requestAnimationFrame(()=>capa.classList.add("on"));
-    const cerrar=()=>{ capa.classList.remove("on"); document.removeEventListener("keydown",tecla); setTimeout(()=>capa.remove(),200); b.focus(); };
-    const tecla=e=>{ if(e.key==="Escape") cerrar(); }; document.addEventListener("keydown",tecla);
-    capa.onclick=e=>{ const x=e.target.closest("[data-i]"); if(x){ sel.selectedIndex=+x.dataset.i; sel.dispatchEvent(new Event("change",{bubbles:true})); pint(); cerrar(); } else if(e.target===capa) cerrar(); };
-    const s=capa.querySelector('[aria-selected="true"]'); if(s) s.focus();
+    capa.innerHTML=`<div class="dd-menu" role="listbox" aria-label="${esc(titulo)}"><div class="dd-cab"><span>${esc(titulo)}</span><button type="button" class="dd-x" aria-label="Cerrar">✕</button></div>${[...sel.options].map((o,i)=>`<button type="button" role="option" data-i="${i}" aria-selected="${i===sel.selectedIndex}">${esc(o.text)}${palomita}</button>`).join("")}</div>`;
+    document.body.appendChild(capa); const m=capa.firstChild;
+    // se abre pegado al botón: abajo si cabe, si no arriba; alineado a la derecha del botón
+    const r=b.getBoundingClientRect(), w=Math.max(r.width,m.offsetWidth), h=m.offsetHeight, vh=innerHeight, vw=innerWidth;
+    const left=Math.min(Math.max(12,r.right-w),vw-w-12); let top=r.bottom+6;
+    if(top+h>vh-12) top=r.top-6-h>12?r.top-6-h:Math.max(12,vh-12-h);
+    m.style.left=left+"px"; m.style.top=top+"px"; m.style.minWidth=w+"px";
+    b.setAttribute("aria-expanded","true"); requestAnimationFrame(()=>m.classList.add("on"));
+    const cerrar=()=>{ if(!capa.isConnected) return; b.setAttribute("aria-expanded","false"); document.removeEventListener("keydown",tecla); removeEventListener("scroll",alMover,true); removeEventListener("resize",cerrar); capa.remove(); };
+    const alMover=e=>{ if(!m.contains(e.target)) cerrar(); };
+    const tecla=e=>{ if(e.key==="Escape"){ cerrar(); b.focus(); } };
+    document.addEventListener("keydown",tecla); addEventListener("scroll",alMover,true); addEventListener("resize",cerrar);
+    capa.onclick=e=>{ const x=e.target.closest("[data-i]"); if(x){ sel.selectedIndex=+x.dataset.i; sel.dispatchEvent(new Event("change",{bubbles:true})); pint(); cerrar(); }
+      else if(e.target.closest(".dd-x")||e.target===capa) cerrar(); };
   };
 }
 ddMejorar($("#pfOrden"),"Ordenar por"); ddMejorar($("#pzOrden"),"Ordenar por");
@@ -1676,7 +1686,7 @@ function pfPintar(){
   let l=d.filas.map(f=>({f,i:pfInfo(f)}));
   const rv=l.filter(x=>/revisar/i.test(x.i.regla)).length, ag=l.filter(x=>x.i.agotado).length, sc=l.filter(x=>!x.i.costo).length;
   const conG=l.filter(x=>isFinite(x.i.gp)), prom=conG.length?conG.reduce((a,x)=>a+x.i.gp,0)/conG.length:NaN;
-  $("#pfKpis").innerHTML=`<div class="fn-k oro"><small>Perfumes</small><b>${l.length}</b><span>en tu hoja</span></div>
+  $("#pfKpis").innerHTML=`<div class="fn-k oro"><small>Perfumes</small><b>${l.length}</b><span>en catálogo</span></div>
     <div class="fn-k ok"><small>Ganancia promedio</small><b>${pct(prom)}</b><span>sobre tu costo</span></div>
     <div class="fn-k ${rv?"mal":""}"><small>Revisar</small><b>${rv}</b><span>muy cerca de la tienda</span></div>
     <div class="fn-k ${ag?"mal":""}"><small>No disponibles</small><b>${ag}</b><span>${sc} sin costo</span></div>`;
