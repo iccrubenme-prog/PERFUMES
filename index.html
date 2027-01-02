@@ -229,6 +229,9 @@ body.v-finanzas .form, body.v-finanzas .prev, body.v-perfumes .form, body.v-perf
 .ct-res.aviso{border-color:rgba(201,169,110,.5)}
 .pf-t.elegible{cursor:pointer}
 .pf-t.elegida{border-color:var(--gold);box-shadow:0 0 0 1px rgba(201,169,110,.5)}
+.ct-ficha{border:1px solid var(--line);border-radius:14px;padding:12px;display:grid;gap:10px;background:var(--panel)}
+.ct-ficha .ct-cab{flex-wrap:wrap;gap:4px 10px;align-items:baseline}
+textarea.pz-in{resize:vertical;font:inherit;color:inherit;min-height:70px}
 .ct-tit{grid-column:1/-1;font-size:.74rem;color:var(--ink);opacity:.8}
 .btn.line{background:transparent;border:1px solid var(--gold);color:var(--gold)}
 @media (max-width:420px){ .ct-grid{grid-template-columns:1fr} }
@@ -1781,7 +1784,7 @@ $("#pfList").addEventListener("click",async e=>{
   if(PF.abierto===fila&&$("#pfComp")) $("#pfComp").innerHTML=pfCompHTML(f,pfInfo(f),PF.comp[fila]);
 });
 /* ================= Cotizar un perfume que no está en tu catálogo ================= */
-const CT={res:null,elegida:null,cargando:false,alta:null};
+const CT={res:null,elegida:null,cargando:false,alta:null,ficha:{}};
 const ctConcLarga={EDT:"Eau de Toilette",EDP:"Eau de Parfum",Parfum:"Parfum","Le Parfum":"Le Parfum",Elixir:"Elixir"};
 const ctSel=id=>{ const b=document.querySelector(`#${id} [aria-pressed="true"]`); return b?b.dataset.v:""; };
 const ctNum=v=>parseFloat(String(v||"").replace(/[^\d.]/g,""))||0;
@@ -1798,7 +1801,6 @@ $("#ctAbrir").onclick=()=>ctAbrir(true); $("#ctCerrar").onclick=()=>ctAbrir(fals
 ["ctConc","ctGen"].forEach(id=>document.querySelectorAll(`#${id} button`).forEach(b=>b.onclick=()=>{ document.querySelectorAll(`#${id} button`).forEach(x=>x.setAttribute("aria-pressed",x===b)); ctVista(); }));
 ["ctMarca","ctNombre","ctMl"].forEach(id=>$("#"+id).addEventListener("input",ctVista));
 $("#ctTienda").addEventListener("input",e=>{ const n=Math.round(ctNum(e.target.value)); e.target.value=n?"$"+n.toLocaleString("es-MX"):""; if(CT.res) ctPintar(); });
-$("#ctTienda").addEventListener("blur",e=>{ if(CT.res) ctPintar(); });
 
 function ctPrecio(costo,ref,r){ const dO=r.descObjetivo||.3, gm=r.gananciaMin||.2; return ref?Math.max(Math.ceil(ref*(1-dO)),Math.ceil(costo*(1+gm))):Math.ceil(costo*(1+gm)); }
 $("#ctBuscar").onclick=async()=>{
@@ -1812,6 +1814,7 @@ $("#ctBuscar").onclick=async()=>{
     CT.res=d&&d.ok?d:{error:d&&d.error==="clave"?"La clave no coincide.":d&&d.error==="nombre"?"Escribe el nombre completo del perfume.":"Tu hoja aún no cotiza perfumes nuevos: publica la nueva versión del script."}; }
   catch(x){ CT.res={error:"No me pude conectar. Revisa tu internet e inténtalo de nuevo."}; }
   CT.cargando=false; clearInterval(iv); $("#ctBuscar").disabled=false;
+  const nt=CT.res&&CT.res.notas||{}; CT.ficha={salida:nt.salida||"",corazon:nt.corazon||"",fondo:nt.fondo||"",descripcion:nt.descripcion||"",fuente:nt.fuente||""};
   if(CT.res&&CT.res.tiendas){ const disp=CT.res.tiendas.filter(t=>t.disponible&&t.precio); CT.elegida=disp.length?disp.reduce((a,b)=>b.precio<a.precio?b:a).tienda:null; }
   ctPintar();
 };
@@ -1838,8 +1841,11 @@ function ctPintar(){
     return `<div class="pf-t ${ok?"elegible":""} ${el&&t===el?"elegida":""}" ${ok?`data-ct="${esc(t.tienda)}" role="button" tabindex="0" aria-pressed="${el&&t===el}"`:""}><b>${esc(t.tienda)}${mejor&&t===mejor?" · mejor precio":""}</b><strong>${p?pzM(p):"—"}</strong>
       ${t.titulo?`<span class="ct-tit">Encontrado: ${esc(t.titulo)}</span>`:""}
       <small>${t.error?esc(t.error):`${t.disponible?'<span style="color:#9ED8B4">Disponible</span>':'<span style="color:#F0AFA6">Agotado</span>'}${t.habitual?` · antes ${pzM(t.habitual)}`:""}${p?` · vendes en ${pzM(tp)} y ganas ${pzM(tp-p)}`:""}`}${t.url?` · <a href="${esc(t.url)}" target="_blank" rel="noopener">Ver ↗</a>`:""}</small></div>`; }).join("");
-  if(CT.alta&&CT.alta.ok) res+=`<div class="ct-res ok"><small>Agregado</small><span>Quedó en tu catálogo como <b style="color:var(--ink)">${esc(CT.alta.id)}</b>. ${CT.alta.inactivo?"En tu página no aparece todavía: sube su foto y en Productos cambia <b>Activo</b> a Sí.":"Revisa su foto y su ficha en Productos."} La actualización diaria seguirá revisando su precio.</span></div>`;
-  else if(el&&!c.existe) res+=`<button type="button" class="btn" id="ctAlta" ${CT.alta&&CT.alta.enviando?"disabled":""}>${CT.alta&&CT.alta.enviando?"Agregando…":`Agregar a mi catálogo (comprando en ${esc(el.tienda)})`}</button>${CT.alta&&CT.alta.error?`<p class="hint" style="color:#F0AFA6">${esc(CT.alta.error)}</p>`:""}${ref?"":`<p class="fn-nota">Te recomiendo escribir el precio de Liverpool antes de agregarlo: tu hoja lo usa para fijar el precio.</p>`}`;
+  if(CT.alta&&CT.alta.ok){ const a=CT.alta, falta=[];
+    if(!a.conNotas) falta.push("sus notas en Composicion"); if(!a.conDescripcion) falta.push("su descripción en Productos"); falta.push("su foto");
+    res+=`<div class="ct-res ok"><small>Agregado</small><span>Quedó en tu catálogo como <b style="color:var(--ink)">${esc(a.id)}</b>: en Perfumes, Productos${a.composicion?" y Composicion":""}${a.conNotas?" (con sus notas)":""}.</span>
+      <span>${a.inactivo?`En tu página no aparece todavía. Falta ${falta.join(", ").replace(/, ([^,]*)$/," y $1")}; después cambia <b>Activo</b> a Sí en Productos.`:`Revisa ${falta.join(", ")}.`} La actualización diaria seguirá revisando su precio.</span></div>`; }
+  else if(el&&!c.existe) res+=ctFichaHTML()+`<button type="button" class="btn" id="ctAlta" ${CT.alta&&CT.alta.enviando?"disabled":""}>${CT.alta&&CT.alta.enviando?"Agregando…":`Agregar a mi catálogo (comprando en ${esc(el.tienda)})`}</button>${CT.alta&&CT.alta.error?`<p class="hint" style="color:#F0AFA6">${esc(CT.alta.error)}</p>`:""}${ref?"":`<p class="fn-nota">Te recomiendo escribir el precio de Liverpool antes de agregarlo: tu hoja lo usa para fijar el precio.</p>`}`;
   out.innerHTML=res;
 }
 $("#ctOut").addEventListener("click",async e=>{
@@ -1852,12 +1858,19 @@ $("#ctOut").addEventListener("click",async e=>{
   const am=c.tiendas.find(x=>x.tienda==="Amora");
   const body={tipo:"altaPerfume",clave:lsGet("ea_clave_tarjetas"),perfume:c.perfume,marca:$("#ctMarca").value.trim(),nombre:$("#ctNombre").value.trim(),
     genero:ctSel("ctGen"),concentracion:ctConcLarga[ctSel("ctConc")]||ctSel("ctConc"),ml:Math.round(ctNum($("#ctMl").value))||"",
-    tienda:Math.round(ctNum($("#ctTienda").value))||"",costo:el.precio,fuente:el.tienda,habitualAmora:am&&!am.error?(am.habitual||am.precio||""):"",urls};
+    tienda:Math.round(ctNum($("#ctTienda").value))||"",costo:el.precio,fuente:el.tienda,
+    salida:CT.ficha.salida||"",corazon:CT.ficha.corazon||"",fondo:CT.ficha.fondo||"",descripcion:CT.ficha.descripcion||"",habitualAmora:am&&!am.error?(am.habitual||am.precio||""):"",urls};
   CT.alta={enviando:true}; ctPintar();
   let d=null; try{ const rr=await fetch(CATALOG_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(body)}); d=await rr.json(); }catch(x){ d={ok:false,error:"red"}; }
   CT.alta=d&&d.ok?d:{error:d&&d.error==="existe"?`Ya está en tu catálogo como «${d.perfume}».`:d&&d.error==="clave"?"La clave no coincide.":d&&d.error==="red"?"No me pude conectar. Inténtalo de nuevo.":"Tu hoja aún no acepta altas: publica la nueva versión del script."};
   ctPintar(); if(CT.alta.ok){ try{ lsSet("ea_hoja_perfumes",""); }catch(x){} pfCargar(); }
 });
+function ctFichaHTML(){ const f=CT.ficha, hay=f.salida||f.corazon||f.fondo;
+  const campo=(k,t,ph)=>`<label class="ct-f"><small>${t}</small><input class="pz-in" data-fk="${k}" value="${esc(f[k]||"")}" placeholder="${ph}" maxlength="200" autocomplete="off"></label>`;
+  return `<div class="ct-ficha"><div class="ct-cab"><b>Ficha para tu página</b><span class="fn-nota">${hay?`Notas tomadas de ${esc(f.fuente||"tu proveedor")}: revísalas`:"No encontré notas en las fichas de tus proveedores: escríbelas o déjalas para después"}</span></div>
+    ${campo("salida","Notas de salida","Ej. Mandarina, lavanda")}${campo("corazon","Notas de corazón","Ej. Flor de azahar, jazmín")}${campo("fondo","Notas de fondo","Ej. Vainilla, ámbar")}
+    <label class="ct-f"><small>Descripción</small><textarea class="pz-in" data-fk="descripcion" rows="3" maxlength="400" placeholder="Una o dos frases para tu página">${esc(f.descripcion||"")}</textarea></label></div>`; }
+$("#ctOut").addEventListener("input",e=>{ const k=e.target.dataset&&e.target.dataset.fk; if(k) CT.ficha[k]=e.target.value; });
 $("#ctOut").addEventListener("keydown",e=>{ const t=e.target.closest("[data-ct]"); if(t&&(e.key==="Enter"||e.key===" ")){ e.preventDefault(); CT.elegida=t.dataset.ct; ctPintar(); } });
 /* ================= Vista "Pedidos" (seguimiento) ================= */
 const PD={d:null,filtro:"activos",abierto:""};
