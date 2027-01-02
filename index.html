@@ -216,6 +216,9 @@ body.v-finanzas .form, body.v-finanzas .prev, body.v-perfumes .form, body.v-perf
 .fn-pertit button{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--panel2);color:var(--gold);font-size:1.2rem;cursor:pointer}
 .fn-pertit button:disabled{opacity:.25;cursor:default}
 .fn-pertit button.oculto{visibility:hidden}
+.fn-vacio{border:1px solid var(--line);background:var(--panel2);border-radius:16px;padding:20px 16px;text-align:center;display:grid;justify-items:center;gap:14px}
+.fn-vacio p{margin:0;color:var(--muted);font-size:.98rem}
+.fn-vacio .btn{width:auto;padding:12px 24px;border-radius:12px}
 .fn-seg.dos{grid-template-columns:repeat(2,minmax(0,1fr));border-radius:14px}
 .fn-seg.dos button{border-radius:10px;display:flex;align-items:center;justify-content:center;gap:8px}
 .fn-seg.dos svg{flex:none}
@@ -1653,18 +1656,35 @@ const MES_C=["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","
 const fnF=(d,anio)=>d.getDate()+" "+MES_C[d.getMonth()]+(anio?" "+d.getFullYear():"");
 function fnMesDeOff(){ const n=new Date(), d=new Date(n.getFullYear(),n.getMonth()+FN.off,1); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0"); }
 /* Periodo elegido: [inicio, fin, texto para el resumen, título, subtítulo] */
-function fnRango(){
-  const n=new Date(), o=FN.off, y=n.getFullYear(), m=n.getMonth(), hoy=new Date(y,m,n.getDate());
-  if(FN.per==="dia"){ const a=new Date(y,m,n.getDate()+o), b=new Date(y,m,n.getDate()+o+1);
-    return [a.getTime(),b.getTime(),o===0?"hoy":o===-1?"ayer":"el "+fnF(a,true),o===0?"Hoy":o===-1?"Ayer":DIA_C[a.getDay()]+" "+fnF(a),DIA_C[a.getDay()]+" "+fnF(a,true)]; }
-  if(FN.per==="semana"){ const a=new Date(hoy); a.setDate(hoy.getDate()-((hoy.getDay()+6)%7)+7*o); const b=new Date(a); b.setDate(a.getDate()+7); const u=new Date(b); u.setDate(b.getDate()-1);
-    return [a.getTime(),b.getTime(),o===0?"esta semana":o===-1?"la semana pasada":"la semana del "+fnF(a),o===0?"Esta semana":o===-1?"Semana pasada":"Semana del "+fnF(a),fnF(a,a.getFullYear()!==u.getFullYear())+" – "+fnF(u,true)]; }
-  if(FN.per==="mes"){ const a=new Date(y,m+o,1), b=new Date(y,m+o+1,1), u=new Date(y,m+o+1,0), nm=MESES_L[a.getMonth()];
-    return [a.getTime(),b.getTime(),nm+" "+a.getFullYear(),nm.charAt(0).toUpperCase()+nm.slice(1)+" "+a.getFullYear(),(o===0?"Este mes · ":o===-1?"Mes pasado · ":"")+"1 – "+fnF(u,true)]; }
-  if(FN.per==="anio"){ const a=y+o;
-    return [new Date(a,0,1).getTime(),new Date(a+1,0,1).getTime(),"el año "+a,String(a),o===0?"Este año":o===-1?"Año pasado":"1 ene – 31 dic"]; }
+const DIA_L=["domingo","lunes","martes","miércoles","jueves","viernes","sábado"], capI=t=>t.charAt(0).toUpperCase()+t.slice(1);
+/* Periodo: [inicio, fin, texto para el resumen, título, subtítulo, texto del botón "Ver …"] */
+function fnRango(per,o){
+  per=per||FN.per; if(o==null) o=FN.off;
+  const n=new Date(), y=n.getFullYear(), m=n.getMonth(), hoy=new Date(y,m,n.getDate());
+  if(per==="dia"){ const a=new Date(y,m,n.getDate()+o), b=new Date(y,m,n.getDate()+o+1), larga=DIA_L[a.getDay()]+" "+fnF(a,true);
+    return [a.getTime(),b.getTime(),o===0?"hoy":o===-1?"ayer":"el "+larga,capI(larga),o===0?"Hoy":o===-1?"Ayer":"",larga]; }
+  if(per==="semana"){ const a=new Date(hoy); a.setDate(hoy.getDate()-((hoy.getDay()+6)%7)+7*o); const b=new Date(a); b.setDate(a.getDate()+7); const u=new Date(b); u.setDate(b.getDate()-1);
+    const rango=fnF(a,a.getFullYear()!==u.getFullYear())+" – "+fnF(u,true);
+    return [a.getTime(),b.getTime(),o===0?"esta semana":o===-1?"la semana pasada":"la semana del "+fnF(a),rango,o===0?"Esta semana":o===-1?"Semana pasada":"","la semana del "+fnF(a,true)]; }
+  if(per==="mes"){ const a=new Date(y,m+o,1), b=new Date(y,m+o+1,1), nm=MESES_L[a.getMonth()];
+    return [a.getTime(),b.getTime(),nm+" "+a.getFullYear(),capI(nm)+" "+a.getFullYear(),o===0?"Este mes":o===-1?"Mes pasado":"",nm+" "+a.getFullYear()]; }
+  if(per==="anio"){ const a=y+o;
+    return [new Date(a,0,1).getTime(),new Date(a+1,0,1).getTime(),"el año "+a,String(a),o===0?"Este año":o===-1?"Año pasado":"",String(a)]; }
   const ts=(FN.d&&FN.d.pedidos||[]).map(p=>p.t).filter(t=>t!=null), primero=ts.length?new Date(Math.min(...ts)):null;
-  return [0,Infinity,"todo el historial","Todos los pedidos",primero?"Desde el "+fnF(primero,true):"Aún no hay pedidos"]; }
+  return [0,Infinity,"todo el historial","Todos los pedidos",primero?"Desde el "+fnF(primero,true):"Aún no hay pedidos","todo"]; }
+/* Offset del periodo (del mismo tipo) que contiene la fecha t */
+function fnOffDe(per,t){ const n=new Date(), f=new Date(t), hoy=new Date(n.getFullYear(),n.getMonth(),n.getDate()), d0=new Date(f.getFullYear(),f.getMonth(),f.getDate());
+  if(per==="dia") return Math.round((d0-hoy)/864e5);
+  if(per==="semana"){ const l=x=>{ const c=new Date(x); c.setDate(c.getDate()-((c.getDay()+6)%7)); return c; }; return Math.round((l(d0)-l(hoy))/(7*864e5)); }
+  if(per==="mes") return (f.getFullYear()-n.getFullYear())*12+f.getMonth()-n.getMonth();
+  return f.getFullYear()-n.getFullYear(); }
+/* Sin pedidos en el periodo: mensaje corto y un botón al periodo más cercano que sí tiene (primero hacia atrás) */
+function fnVacio(ini,fin,alcance){
+  const ts=FN.d.pedidos.map(p=>p.t).filter(t=>t!=null), antes=ts.filter(t=>t<ini), desp=ts.filter(t=>t>=fin);
+  const t=antes.length?Math.max(...antes):desp.length?Math.min(...desp):null;
+  if(t==null||FN.per==="todo") return `<div class="fn-vacio"><p>Aún no hay pedidos.</p></div>`;
+  const off=fnOffDe(FN.per,t), etq=fnRango(FN.per,off)[5];
+  return `<div class="fn-vacio"><p>No hay pedidos en ${alcance||"este periodo"}.</p><button type="button" class="btn" data-fn-ir="${off}">Ver ${esc(etq)}</button></div>`; }
 function fnPintar(){
   const d=FN.d; if(!d) return;
   const [ini,fin,txtPer,tit,sub]=fnRango(), defPct=d.comisionDefault==null?0.12:d.comisionDefault;
@@ -1672,9 +1692,16 @@ function fnPintar(){
   const ventas=enPer.filter(p=>VENTA_EST.includes(p.estatus)), pend=enPer.filter(p=>p.estatus==="Por confirmar"), canc=enPer.filter(p=>p.estatus==="Cancelado");
   const idsV=new Set(ventas.map(p=>p.id));
   let venta=0,costo=0,com=0,piezas=0,conReal=0,envios=0; const prods={}, marcas={}, pagos={}, serie={};
-  $("#fnPerT").textContent=tit; $("#fnPerS").textContent=sub;
+  $("#fnPerT").textContent=tit; $("#fnPerS").textContent=sub; $("#fnPerS").hidden=!sub;
   { const ts=d.pedidos.map(p=>p.t).filter(t=>t!=null), primero=ts.length?Math.min(...ts):Date.now(), fija=FN.per==="todo";
     $("#fnAnt").classList.toggle("oculto",fija); $("#fnSig").classList.toggle("oculto",fija); $("#fnAnt").disabled=ini<=primero; $("#fnSig").disabled=FN.off>=0; }
+  { // sin pedidos: nada de ceros
+    let vacio=!enPer.length, alc="";
+    if(FN.vista==="calendario"&&FN.per!=="anio"&&FN.per!=="todo"){ const b=new Date(ini), a0=new Date(b.getFullYear(),b.getMonth(),1).getTime(), a1=new Date(b.getFullYear(),b.getMonth()+1,1).getTime();
+      vacio=!d.pedidos.some(p=>p.t!=null&&p.t>=a0&&p.t<a1); alc=FN.per==="mes"?"":MESES_L[b.getMonth()]+" "+b.getFullYear(); }
+    $("#fnInfo").hidden=vacio;
+    if(vacio){ $("#fnOut").innerHTML=fnVacio(alc?new Date(new Date(ini).getFullYear(),new Date(ini).getMonth(),1).getTime():ini,alc?new Date(new Date(ini).getFullYear(),new Date(ini).getMonth()+1,1).getTime():fin,alc);
+      const bt=$("#fnOut [data-fn-ir]"); if(bt) bt.onclick=()=>{ FN.off=+bt.dataset.fnIr; fnPintar(); }; return; } }
   const mensual=FN.per==="anio"||FN.per==="todo", diario=FN.per==="dia"||FN.per==="semana";
   const llave=t=>{ const f=new Date(t); if(diario) return f.getFullYear()+"-"+String(f.getMonth()+1).padStart(2,"0")+"-"+String(f.getDate()).padStart(2,"0"); if(mensual) return f.getFullYear()+"-"+String(f.getMonth()+1).padStart(2,"0"); const l=new Date(f); l.setDate(f.getDate()-((f.getDay()+6)%7)); return l.toISOString().slice(0,10); };
   ventas.forEach(p=>{ envios+=p.envio; const k=llave(p.t); serie[k]=serie[k]||{v:0,g:0}; pagos[p.pago||"Otro"]=(pagos[p.pago||"Otro"]||{n:0,v:0}); pagos[p.pago||"Otro"].n++; pagos[p.pago||"Otro"].v+=p.total; });
